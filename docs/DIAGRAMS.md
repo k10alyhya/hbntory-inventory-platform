@@ -1,14 +1,14 @@
 # HBntory — Diagrams (approved)
-
+ 
 ## 01 — Software architecture
-
+ 
 ```mermaid
 flowchart TB
     BW[Backoffice Web]
     CW[Client Web]
     subgraph BO["Backoffice - Flask"]
         W[Web API]
-        AU[JWT Auth and Roles]
+        AU[Session Auth and Roles]
         LG[User and Stock Logic]
         I[Internal API]
         V[Token Validation]
@@ -27,7 +27,7 @@ flowchart TB
     end
     D[(SQLite)]
     P[Product Catalog API]
-    BW -->|REST + JWT| W
+    BW -->|REST + Session Cookie| W
     CW -->|REST| A
     M -->|GET + Token + Request ID| I
     M -->|GET| P
@@ -35,9 +35,9 @@ flowchart TB
     LG -->|GET| P
     Q -->|Read-only| D
 ```
-
+ 
 ## 02 — Database schema (ERD)
-
+ 
 ```mermaid
 erDiagram
     BRANCHES |o--o{ USERS : employs
@@ -65,9 +65,9 @@ erDiagram
         datetime updated_at
     }
 ```
-
+ 
 ## 03 — Sequence: login by role
-
+ 
 ```mermaid
 sequenceDiagram
     participant W as Browser
@@ -80,25 +80,25 @@ sequenceDiagram
     alt any check fails
         B-->>W: 401 Invalid credentials
     else all checks pass
-        B->>B: 5. create JWT (user_id only, short expiry)
-        B-->>W: 200 {role} + JWT in HttpOnly cookie
+        B->>B: 5. login_user (user_id in signed session)
+        B-->>W: 200 {role} + HttpOnly session cookie
         W->>W: 6. open page by role
         Note over W: admin → users page<br/>common → own branch stock
     end
     Note over W,D: Client has no login, opens the chat page directly
 ```
-
+ 
 ## 04 — Sequence: admin
-
+ 
 ```mermaid
 sequenceDiagram
     participant W as Browser
     participant B as Backoffice
     participant D as Database
-    W->>B: 1. user request (JWT)
-    B->>D: 2. load user by token user_id
+    W->>B: 1. user request (session cookie)
+    B->>D: 2. load user by session user_id
     D-->>B: 3. role + deleted_at
-    alt missing or invalid JWT, or user deleted
+    alt no session, or user deleted
         B-->>W: 401 Unauthorized
     else not admin
         B-->>W: 403 Forbidden
@@ -129,9 +129,9 @@ sequenceDiagram
     end
     Note over W,D: Admin cannot manage stock: any stock request → 403
 ```
-
+ 
 **Validation rules**
-
+ 
 | Operation | Check |
 |---|---|
 | Create user | Username not taken (409), branch exists (404), role is always `common` |
@@ -141,19 +141,19 @@ sequenceDiagram
 | Soft delete | Set `deleted_at`, stock is not deleted, admin cannot be deleted |
 | List users | `password_hash` is never returned |
 | Manage stock | Rejected with 403 |
-
+ 
 ## 05 — Sequence: common user
-
+ 
 ```mermaid
 sequenceDiagram
     participant W as Browser
     participant B as Backoffice
     participant D as Database
     participant P as Product API
-    W->>B: 1. stock request (JWT)
-    B->>D: 2. load user by token user_id
+    W->>B: 1. stock request (session cookie)
+    B->>D: 2. load user by session user_id
     D-->>B: 3. role + branch_id + deleted_at
-    alt missing or invalid JWT, or user deleted
+    alt no session, or user deleted
         B-->>W: 401 Unauthorized
     else admin
         B-->>W: 403 Forbidden
@@ -207,9 +207,9 @@ sequenceDiagram
     end
     Note over W,P: Another branch or user management → 403
 ```
-
+ 
 ## 06 — Sequence: client
-
+ 
 ```mermaid
 sequenceDiagram
     participant W as Browser
