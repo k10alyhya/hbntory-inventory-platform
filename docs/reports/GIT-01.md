@@ -1,5 +1,7 @@
 # GIT-01 — Branch protection and team templates
 
+**Report by Arwa**
+
 - [Notion task](https://app.notion.com/p/42d6c4d4ca37815eb732e2e013108614)
 - [Pull request #5](https://github.com/k10alyhya/hbntory-inventory-platform/pull/5): `docs/team-workflow` → `development`.
 - Protection verified: 5 December 2026.
