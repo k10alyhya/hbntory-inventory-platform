@@ -1,0 +1,7 @@
+Flask
+SQLAlchemy
+Flask-Login
+Flask-WTF
+bcrypt
+requests
+python-dotenv
