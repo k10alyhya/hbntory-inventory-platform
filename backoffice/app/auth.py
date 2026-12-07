@@ -3,6 +3,8 @@ from flask import Blueprint, jsonify
 from flask_login import login_required, logout_user
 from flask_wtf.csrf import generate_csrf
 
+from app.db.models import User
+from app.db_session import get_db
 from app.errors import APIError
 from app.extensions import login_manager
 
@@ -11,8 +13,11 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 @login_manager.user_loader
 def load_user(user_id):
-    """Temporary: returns no user until DB-01 is merged."""
-    return None
+    """Load the logged-in user, or None if missing or deleted."""
+    user = get_db().get(User, int(user_id))
+    if user is None or not user.is_active:
+        return None
+    return user
 
 
 @login_manager.unauthorized_handler
