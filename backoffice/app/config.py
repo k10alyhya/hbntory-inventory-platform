@@ -26,3 +26,10 @@ class Config:
 
     # 4. Request size limit (1 MB, then 413)
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024
+
+
+class TestingConfig(Config):
+    """Settings for automated tests."""
+
+    TESTING = True
+    SECRET_KEY = "test-secret-key"
