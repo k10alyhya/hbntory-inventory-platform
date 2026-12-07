@@ -1,7 +1,9 @@
 """Authentication routes: CSRF token, login, me, logout."""
-from flask import Blueprint, jsonify
-from flask_login import login_required, logout_user
+import bcrypt
+from flask import Blueprint, jsonify, request
+from flask_login import current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import generate_csrf
+from sqlalchemy import select
 
 from app.db.models import User
 from app.db_session import get_db

@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 
 from app.auth import auth_bp
 from app.config import Config
+from app.db_session import close_db
 from app.errors import register_error_handlers
 from app.extensions import csrf, login_manager
 
@@ -15,6 +16,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     csrf.init_app(app)
     register_error_handlers(app)
+    app.teardown_appcontext(close_db)
     app.register_blueprint(auth_bp)
 
     @app.get("/api/health")

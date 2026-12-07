@@ -12,6 +12,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
+from flask_login import UserMixin
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, text
 from sqlalchemy.dialects.sqlite import DATETIME
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -54,7 +55,7 @@ class Branch(Base):
     stock: Mapped[list["Stock"]] = relationship(back_populates="branch")
 
 
-class User(Base):
+class User(UserMixin, Base):
     """جدول المستخدمين (الأدمن والموظفين)."""
     __tablename__ = "users"
     __table_args__ = (
