@@ -15,3 +15,4 @@ Multi-branch inventory management platform with a secure backoffice and an AI as
 - `docs/` — architecture, decisions, diagrams
 
 > Setup instructions coming soon.
+test
