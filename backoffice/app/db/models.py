@@ -9,9 +9,8 @@
 تجي من Product API الخارجي.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, text
 from sqlalchemy.dialects.sqlite import DATETIME
@@ -20,9 +19,6 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 # التعريفات الثابتة
 ROLE_ADMIN = "admin"
 ROLE_COMMON = "common"
-
-# المنطقة الزمنية السعودية
-KSA_TIMEZONE = ZoneInfo("Asia/Riyadh")
 
 # صيغة حفظ التاريخ بدون أجزاء الثانية
 DateTimeSec = DATETIME(
@@ -33,9 +29,9 @@ DateTimeSec = DATETIME(
 )
 
 
-def now_ksa() -> datetime:
-    """ترجع الوقت بتوقيت السعودية بدون أجزاء الثانية."""
-    now = datetime.now(KSA_TIMEZONE)
+def now_utc() -> datetime:
+    """ترجع الوقت بتوقيت UTC بدون أجزاء الثانية."""
+    now = datetime.now(timezone.utc)
     return now.replace(tzinfo=None, microsecond=0)
 
 
@@ -51,7 +47,7 @@ class Branch(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True)
-    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_ksa)
+    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_utc)
 
     # علاقات الفرع مع الموظفين والمخزون
     users: Mapped[list["User"]] = relationship(back_populates="branch")
@@ -82,9 +78,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(10))
     branch_id: Mapped[Optional[int]] = mapped_column(ForeignKey("branches.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_ksa)
+    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_utc)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTimeSec, default=now_ksa, onupdate=now_ksa
+        DateTimeSec, default=now_utc, onupdate=now_utc
     )
     # فاضي = شغال، فيه تاريخ = محذوف
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTimeSec)
@@ -114,9 +110,9 @@ class Stock(Base):
     )
     product_sku: Mapped[str] = mapped_column(String(50), primary_key=True)
     quantity: Mapped[int] = mapped_column(default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_ksa)
+    created_at: Mapped[datetime] = mapped_column(DateTimeSec, default=now_utc)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTimeSec, default=now_ksa, onupdate=now_ksa
+        DateTimeSec, default=now_utc, onupdate=now_utc
     )
 
     branch: Mapped[Branch] = relationship(back_populates="stock")

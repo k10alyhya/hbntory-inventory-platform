@@ -43,8 +43,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Python 3.9 or newer is required (`zoneinfo`).
-
 ## Initialize the database
 
 ```bash
@@ -121,5 +119,6 @@ belongs to the layer that calls them.
 ## Notes
 
 - Never write the admin password in code, in a report, or in a screenshot.
-- Dates are stored in Saudi time (`Asia/Riyadh`) as `YYYY-MM-DD HH:MM:SS`.
+- Dates are stored in UTC as `YYYY-MM-DD HH:MM:SS`, without a time zone
+  marker. The API layer must add the `Z` suffix when it returns them.
 - The `typeof(quantity) = 'integer'` constraint is SQLite specific.

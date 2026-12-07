@@ -4,7 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Branch, Stock, now_ksa
+from app.db.models import Branch, Stock, now_utc
 
 
 class InvalidQuantity(ValueError):
@@ -40,7 +40,7 @@ def add_stock(
     )
     stmt = stmt.on_conflict_do_update(
         index_elements=[Stock.branch_id, Stock.product_sku],
-        set_={"quantity": Stock.quantity + quantity, "updated_at": now_ksa()},
+        set_={"quantity": Stock.quantity + quantity, "updated_at": now_utc()},
     )
     session.execute(stmt)
     session.commit()
@@ -73,7 +73,7 @@ def remove_stock(
             Stock.product_sku == product_sku,
             Stock.quantity >= quantity,
         )
-        .values(quantity=Stock.quantity - quantity, updated_at=now_ksa())
+        .values(quantity=Stock.quantity - quantity, updated_at=now_utc())
     )
     result = session.execute(stmt)
 
