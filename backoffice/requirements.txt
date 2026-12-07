@@ -1,3 +1,9 @@
+Flask
 SQLAlchemy>=2.0
+Flask-Login
+Flask-WTF
 bcrypt
+requests
+python-dotenv
 tzdata
+pytest
