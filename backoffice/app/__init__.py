@@ -6,6 +6,7 @@ from app.config import Config
 from app.db_session import close_db
 from app.errors import register_error_handlers
 from app.extensions import csrf, login_manager
+from app.login_ui import login_ui
 
 
 def create_app(config_class=Config):
@@ -18,6 +19,7 @@ def create_app(config_class=Config):
     register_error_handlers(app)
     app.teardown_appcontext(close_db)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(login_ui)
 
     @app.get("/api/health")
     def health():

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HBntory · Staff sign-in</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='backoffice/login.css') }}">
+<script src="{{ url_for('static', filename='backoffice/auth-api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='backoffice/login.js') }}" defer data-login="{{ url_for('login_ui.login_page') }}" data-admin="{{ url_for('login_ui.admin_page') }}" data-employee="{{ url_for('login_ui.employee_page') }}" data-assets="{{ url_for('static', filename='backoffice/assets/') }}"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header id="nav" class="shell"></header>
+<main id="main-content" tabindex="-1"></main>
+<footer class="shell" id="footer"></footer>
+<div id="notice" role="status" class="toast" hidden></div>
+</body>
+</html>
