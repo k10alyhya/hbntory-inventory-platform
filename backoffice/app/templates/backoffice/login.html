@@ -13,7 +13,59 @@
 <a class="skip" href="#main-content">Skip to content</a>
 <header id="nav" class="shell"></header>
 <main id="main-content" tabindex="-1"></main>
-<footer class="shell" id="footer"></footer>
+<footer class="shell" id="footer"><span id="footer-section"></span><span>INVENTORY SYSTEM</span></footer>
 <div id="notice" role="status" class="toast" hidden></div>
+<template id="session-check-template">
+  <p class="sub" role="status">Checking session…</p>
+</template>
+
+<template id="backoffice-nav-template">
+  <a class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HBntory</a>
+  <span class="divider micro" data-workspace>Backoffice</span>
+  <span class="spread"></span>
+  <button type="button" data-action="theme" class="theme">
+    <span class="theme-icons"><img data-toggle-icon alt=""><img data-moon-inset alt=""></span><span data-theme-label></span>
+  </button>
+  <span class="pill hide-small" data-role data-workspace></span>
+  <button type="button" class="linkbtn" data-action="signout" data-workspace>Sign out</button>
+  <span class="micro hide-small" data-login-only>Staff access</span>
+</template>
+
+<template id="staff-login-template">
+  <section class="login">
+    <div class="login-hero">
+      <div class="eyebrow">01 / Staff access</div>
+      <h1>Everything<br>in its place.</h1>
+      <p>Manage branch inventory from one workspace.</p>
+      <div class="shelves" aria-hidden="true">
+        {% for shelf in range(4) %}
+        <div class="shelf"><i></i><i></i></div>
+        {% endfor %}
+      </div>
+      <strong class="micro" style="color:inherit">HBNTORY / BACKOFFICE</strong>
+    </div>
+    <section class="glass login-form">
+      <div class="eyebrow">Backoffice</div>
+      <h2>Staff sign-in</h2>
+      <p>Use the account created by your administrator.</p>
+      <form id="login-form" class="form-grid">
+        <label class="field-group">Username<input required name="username" class="field" autocomplete="username" placeholder="Enter your username"></label>
+        <label class="field-group">Password<input required name="password" class="field" type="password" autocomplete="current-password" placeholder="Enter your password"></label>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+      <p id="login-status" class="quiet login-status" role="status"></p>
+    </section>
+  </section>
+</template>
+
+<template id="staff-landing-template">
+  <section class="glass login-form">
+    <div class="eyebrow">BACKOFFICE / STAFF</div>
+    <h1 data-workspace-heading></h1>
+    <p data-workspace-detail></p>
+    <p data-workspace-note></p>
+  </section>
+</template>
 </body>
 </html>
