@@ -10,16 +10,20 @@ from app.db.models import Base, Branch, User
 
 @pytest.fixture
 def login_data(tmp_path, monkeypatch):
+    """Seed a temporary database with both staff roles."""
     engine = create_engine(f"sqlite:///{tmp_path / 'login.sqlite'}")
     Base.metadata.create_all(engine)
     sessions = sessionmaker(bind=engine)
     monkeypatch.setattr(db_session, "SessionLocal", sessions)
     password = "fixture-only-password"
-    pw_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=4)).decode()
+    pw_hash = bcrypt.hashpw(
+        password.encode(), bcrypt.gensalt(rounds=4)
+    ).decode()
     with sessions.begin() as db:
         branch = Branch(name="Hasa")
         db.add_all([
-            User(username="admin_fixture", password_hash=pw_hash, role="admin"),
+            User(username="admin_fixture", password_hash=pw_hash,
+                 role="admin"),
             User(username="employee_fixture", password_hash=pw_hash,
                  role="common", branch=branch),
         ])
@@ -32,14 +36,18 @@ def login_data(tmp_path, monkeypatch):
     ("common", "employee_fixture", "Hasa"),
 ])
 def test_login_session_and_logout(client, login_data, role, username, branch):
+    """Check page access, session state, and sign-out for each role."""
+
     def csrf():
+        """Return a CSRF header for the current test session."""
         result = client.get("/api/auth/csrf")
         assert result.status_code == 200
         return {"X-CSRFToken": result.get_json()["csrf_token"]}
 
     assert client.get("/backoffice/login").status_code == 200
     for view in ("admin", "employee"):
-        assert client.get(f"/backoffice/{view}").location == "/backoffice/login"
+        response = client.get(f"/backoffice/{view}")
+        assert response.location == "/backoffice/login"
     assert client.get("/api/auth/me").status_code == 401
     wrong = client.post("/api/auth/login", headers=csrf(),
                         json={"username": username, "password": "wrong"})
@@ -54,7 +62,9 @@ def test_login_session_and_logout(client, login_data, role, username, branch):
     assert ("password_hash" not in user and "password" not in user)
     assert (user["branch"]["name"] if user["branch"] else None) == branch
 
-    destination = "/backoffice/admin" if role == "admin" else "/backoffice/employee"
+    destination = (
+        "/backoffice/admin" if role == "admin" else "/backoffice/employee"
+    )
     other = "/backoffice/employee" if role == "admin" else "/backoffice/admin"
     assert client.get("/backoffice/login").location == destination
     page = client.get(destination)
