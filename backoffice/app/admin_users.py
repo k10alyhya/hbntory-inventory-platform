@@ -167,6 +167,7 @@ def update_user(user_id):
     session.refresh(user)  # يعيد تحميل user عشان branch ترجع بالاسم الجديد
     return jsonify(user=admin_user_to_dict(user))
 
+
 @admin_users_bp.delete("/<int:user_id>")
 @admin_required
 def delete_user(user_id):
