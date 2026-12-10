@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models import ROLE_COMMON, Branch, User
+from app.db.models import ROLE_COMMON, Branch, User, now_utc
 from app.db_session import get_db
 from app.errors import APIError
 from app.permissions import admin_required
@@ -166,3 +166,13 @@ def update_user(user_id):
     session.commit()
     session.refresh(user)  # يعيد تحميل user عشان branch ترجع بالاسم الجديد
     return jsonify(user=admin_user_to_dict(user))
+
+@admin_users_bp.delete("/<int:user_id>")
+@admin_required
+def delete_user(user_id):
+    """Soft delete: set deleted_at, keep the row and its history."""
+    session = get_db()
+    user = get_target_user(session, user_id)
+    user.deleted_at = now_utc()
+    session.commit()
+    return jsonify(message="User deleted")
