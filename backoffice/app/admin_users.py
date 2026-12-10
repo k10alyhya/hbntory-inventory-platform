@@ -28,6 +28,52 @@ def admin_user_to_dict(user):
     }
 
 
+# ---------- دوال التحقق (الحارس عند الباب) ----------
+
+
+def clean_username(value):
+    """Validate and return a stripped username (400 if invalid)."""
+    if not isinstance(value, str) or not 3 <= len(value.strip()) <= 30:
+        raise APIError(
+            "invalid_input", "Username must be 3 to 30 characters.", 400
+        )
+    return value.strip()
+
+
+def check_password(value):
+    """Validate a password: 8 characters min, 72 bytes max (bcrypt)."""
+    if (
+        not isinstance(value, str)
+        or len(value) < 8
+        or len(value.encode()) > 72
+    ):
+        raise APIError(
+            "invalid_input", "Password must be 8 to 72 bytes long.", 400
+        )
+    return value
+
+
+def check_branch_id(value):
+    """Validate that branch_id is a real integer (not a bool)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise APIError("invalid_input", "branch_id must be an integer.", 400)
+    return value
+
+
+def get_target_user(session, user_id):
+    """Return an active regular user, or raise 404 / 403."""
+    user = session.get(User, user_id)  # يرجع None لو ما لقاه
+    if user is None or user.deleted_at is not None:
+        raise APIError("user_not_found", "User not found.", 404)
+    if user.role != ROLE_COMMON:
+        # الأدمن ما ينعدل ولا ينحذف (403 حسب العقد)
+        raise APIError("forbidden", "You do not have permission.", 403)
+    return user
+
+
+# ---------- المسارات ----------
+
+
 @admin_users_bp.get("")  # اللافتة: لازم تبقى فوق
 @admin_required  # الحارس: الأدمن فقط
 def list_users():
@@ -47,30 +93,10 @@ def list_users():
 def create_user():
     """Create a regular user. The role is always common."""
     data = request.get_json(silent=True) or {}
-    username = data.get("username")
-    password = data.get("password")
-    branch_id = data.get("branch_id")
-
-    # username: نص من 3 إلى 30 حرف بعد إزالة المسافات (400)
-    if not isinstance(username, str) or not 3 <= len(username.strip()) <= 30:
-        raise APIError(
-            "invalid_input", "Username must be 3 to 30 characters.", 400
-        )
-    username = username.strip()
-
-    # password: لا يقل عن 8 حروف، ولا يزيد عن 72 بايت (حد bcrypt) (400)
-    if (
-        not isinstance(password, str)
-        or len(password) < 8
-        or len(password.encode()) > 72
-    ):
-        raise APIError(
-            "invalid_input", "Password must be 8 to 72 bytes long.", 400
-        )
-
-    # branch_id: عدد صحيح (وما يكون true/false) (400)
-    if not isinstance(branch_id, int) or isinstance(branch_id, bool):
-        raise APIError("invalid_input", "branch_id must be an integer.", 400)
+    # كل دالة تتحقق وترجّع القيمة النظيفة (أو ترفع خطأ 400)
+    username = clean_username(data.get("username"))
+    password = check_password(data.get("password"))
+    branch_id = check_branch_id(data.get("branch_id"))
 
     session = get_db()
 
@@ -99,3 +125,44 @@ def create_user():
         session.rollback()
         raise APIError("username_taken", "Username is already taken.", 409)
     return jsonify(user=admin_user_to_dict(user)), 201
+
+
+@admin_users_bp.patch("/<int:user_id>")
+@admin_required
+def update_user(user_id):
+    """Update username, password or branch (all optional)."""
+    data = request.get_json(silent=True) or {}
+    # لازم حقل واحد على الأقل من الحقول المسموحة
+    if not any(f in data for f in ("username", "password", "branch_id")):
+        raise APIError(
+            "invalid_input", "Send at least one field to update.", 400
+        )
+
+    session = get_db()
+    user = get_target_user(session, user_id)  # 404 أو 403
+
+    if "username" in data:
+        username = clean_username(data["username"])  # 400 لو غلط
+        taken = session.scalar(select(User).where(User.username == username))
+        # الاسم عند مستخدم ثاني (مو نفسه) -> 409
+        if taken is not None and taken.id != user.id:
+            raise APIError(
+                "username_taken", "Username is already taken.", 409
+            )
+        user.username = username
+
+    if "password" in data:
+        password = check_password(data["password"])  # 400 لو غلط
+        hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        user.password_hash = hashed
+
+    if "branch_id" in data:
+        branch_id = check_branch_id(data["branch_id"])  # 400 لو غلط
+        # الفرع لازم يكون موجود (404)
+        if session.get(Branch, branch_id) is None:
+            raise APIError("branch_not_found", "Branch not found.", 404)
+        user.branch_id = branch_id
+
+    session.commit()
+    session.refresh(user)  # يعيد تحميل user عشان branch ترجع بالاسم الجديد
+    return jsonify(user=admin_user_to_dict(user))
