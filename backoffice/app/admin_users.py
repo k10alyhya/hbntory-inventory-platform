@@ -31,6 +31,12 @@ def admin_user_to_dict(user):
 # ---------- دوال التحقق (الحارس عند الباب) ----------
 
 
+def read_json():
+    """Return the JSON body as a dict ({} if missing or not an object)."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
 def clean_username(value):
     """Validate and return a stripped username (400 if invalid)."""
     if not isinstance(value, str) or not 3 <= len(value.strip()) <= 30:
@@ -77,11 +83,13 @@ def get_target_user(session, user_id):
 @admin_users_bp.get("")  # اللافتة: لازم تبقى فوق
 @admin_required  # الحارس: الأدمن فقط
 def list_users():
-    """Return active regular users (not soft-deleted)."""
+    """Return active regular users (not soft-deleted), ordered by id."""
     session = get_db()  # session هذا الطلب
     # يبني الاستعلام فقط: مستخدمون عاديون، و deleted_at فاضي = شغال
-    query = select(User).where(
-        User.role == ROLE_COMMON, User.deleted_at.is_(None)
+    query = (
+        select(User)
+        .where(User.role == ROLE_COMMON, User.deleted_at.is_(None))
+        .order_by(User.id)  # ترتيب ثابت في كل مرة
     )
     users = session.scalars(query).all()  # ينفذه ويرجّع قائمة
     result = [admin_user_to_dict(u) for u in users]
@@ -92,7 +100,7 @@ def list_users():
 @admin_required
 def create_user():
     """Create a regular user. The role is always common."""
-    data = request.get_json(silent=True) or {}
+    data = read_json()  # دائماً dict، حتى لو الجسم قائمة أو رقم
     # كل دالة تتحقق وترجّع القيمة النظيفة (أو ترفع خطأ 400)
     username = clean_username(data.get("username"))
     password = check_password(data.get("password"))
@@ -131,7 +139,7 @@ def create_user():
 @admin_required
 def update_user(user_id):
     """Update username, password or branch (all optional)."""
-    data = request.get_json(silent=True) or {}
+    data = read_json()  # دائماً dict، حتى لو الجسم قائمة أو رقم
     # لازم حقل واحد على الأقل من الحقول المسموحة
     if not any(f in data for f in ("username", "password", "branch_id")):
         raise APIError(
@@ -163,7 +171,12 @@ def update_user(user_id):
             raise APIError("branch_not_found", "Branch not found.", 404)
         user.branch_id = branch_id
 
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        # احتياط: تغييران لنفس الاسم في نفس اللحظة
+        session.rollback()
+        raise APIError("username_taken", "Username is already taken.", 409)
     session.refresh(user)  # يعيد تحميل user عشان branch ترجع بالاسم الجديد
     return jsonify(user=admin_user_to_dict(user))
 

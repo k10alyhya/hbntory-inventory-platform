@@ -286,3 +286,36 @@ def test_list_branches_for_admin(client, users_db):
         {"id": 1, "name": "Hasa"},
         {"id": 2, "name": "Damam"},
     ]
+
+
+# ---------- جسم الطلب JSON بس مو object ----------
+
+
+@pytest.mark.parametrize("body", [["a"], 5, "text", None])
+def test_create_non_object_json(client, users_db, body):
+    login(client, "admin_fixture")
+    result = api(client, "POST", "/api/users", json=body)
+    assert result.status_code == 400
+
+
+@pytest.mark.parametrize("body", [["a"], 5, "text"])
+def test_update_non_object_json(client, users_db, body):
+    login(client, "admin_fixture")
+    uid = user_id(users_db, "employee_fixture")
+    result = api(client, "PATCH", f"/api/users/{uid}", json=body)
+    assert result.status_code == 400
+
+
+# ---------- ترتيب القائمة ----------
+
+
+def test_list_users_ordered_by_id(client, users_db):
+    login(client, "admin_fixture")
+    for name in ("user_b", "user_a"):
+        api(client, "POST", "/api/users", json={
+            "username": name, "password": PASSWORD, "branch_id": 1,
+        })
+    users = client.get("/api/users").get_json()["users"]
+    ids = [u["id"] for u in users]
+    assert len(ids) == 3
+    assert ids == sorted(ids)
