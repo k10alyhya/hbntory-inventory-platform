@@ -1,6 +1,7 @@
 """Backoffice Flask application factory."""
 from flask import Flask, jsonify
 
+from app.admin_ui import admin_ui
 from app.auth import auth_bp
 from app.config import Config
 from app.db_session import close_db
@@ -18,6 +19,7 @@ def create_app(config_class=Config):
     csrf.init_app(app)
     register_error_handlers(app)
     app.teardown_appcontext(close_db)
+    app.register_blueprint(admin_ui)
     app.register_blueprint(auth_bp)
     app.register_blueprint(login_ui)
 

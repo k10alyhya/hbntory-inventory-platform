@@ -64,7 +64,11 @@
     <div class="eyebrow">BACKOFFICE / STAFF</div>
     <h1 data-workspace-heading></h1>
     <p data-workspace-detail></p>
+    {% if manage_users_url %}
+    <a class="btn primary" href="{{ manage_users_url }}">Manage employees</a>
+    {% else %}
     <p data-workspace-note></p>
+    {% endif %}
   </section>
 </template>
 </body>

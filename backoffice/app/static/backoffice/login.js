@@ -75,7 +75,8 @@ async function route() {
     fragment.querySelector('[data-workspace-heading]').textContent = labels[page];
     fragment.querySelector('[data-workspace-detail]').textContent = employee
       ? 'Assigned branch: ' + user.branch.name : 'Signed in as administrator.';
-    fragment.querySelector('[data-workspace-note]').textContent = employee
+    const note = fragment.querySelector('[data-workspace-note]');
+    if (note) note.textContent = employee
       ? 'The inventory page is not available here yet.' : 'The employee directory is not available here yet.';
     main.replaceChildren(fragment);
   }

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HBntory · Employee accounts</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/styles.css') }}">
+<script src="{{ url_for('static', filename='admin/auth-api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='admin/admin-api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='admin/admin.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="shell">
+<a id="sign-in" class="brand" href="{{ url_for('login_ui.login_page') }}">
+<span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HBntory
+</a>
+<span class="divider micro">Backoffice</span><span class="spread"></span>
+<button id="theme-toggle" class="theme" type="button">Dark mode</button>
+<button class="linkbtn" type="button" data-action="signout">Sign out</button>
+</header>
+<main id="main-content" tabindex="-1"></main>
+<footer class="shell"><span>HBNTORY / ACCESS MANAGEMENT</span><span>INVENTORY SYSTEM</span></footer>
+<dialog id="modal" aria-labelledby="modal-title">
+  <button class="linkbtn close" type="button" data-action="close" aria-label="Close dialog">×</button>
+  <span class="pill">Account access</span>
+  <h2 id="modal-title"></h2>
+  <form id="employee-form" class="form-grid">
+    <div id="dialog-fields" class="form-grid"></div>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-action="close">Cancel</button>
+      <button class="btn primary" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+<div id="notice" role="status" class="toast" hidden></div>
+<template id="directory-template">
+  <section class="hero"><div><div class="eyebrow">02 / Admin workspace</div><h1>User management</h1>
+    <p>Create employee accounts and manage their branch assignments.</p></div></section>
+  <section class="panel">
+    <div class="panel-top"><div><h2>Employee accounts</h2>
+      <p class="sub">Manage staff access. Stock is handled by branch employees.</p></div>
+      <button class="btn primary" type="button" data-action="create">+ Create employee</button>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Employee accounts table">
+      <table>
+        <thead><tr><th scope="col">Username</th><th scope="col">Assigned branch</th><th scope="col">Account status</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="employees"></tbody>
+      </table>
+    </div>
+    <div class="panel-bottom" id="panel-count"></div>
+  </section>
+</template>
+<template id="employee-row-template">
+  <tr>
+    <td><span class="row"><span class="initial"></span><strong data-username></strong></span></td>
+    <td data-branch></td>
+    <td><span class="state">Enabled</span></td>
+    <td><div class="row"><button class="btn" type="button" data-action="edit">Edit user</button>
+      <button class="btn" type="button" data-action="deactivate">Deactivate</button></div></td>
+  </tr>
+</template>
+<template id="empty-directory-template">
+  <tr><td class="empty" colspan="4"><strong>No active employees.</strong> Create an employee account to get started.</td></tr>
+</template>
+<template id="employee-fields-template">
+  <label class="field-group">Username<input class="field" name="username" required minlength="3" maxlength="30"></label>
+  <label class="field-group">Assigned branch<select class="field" name="branch" required></select></label>
+  <label class="field-group"><span data-password-label>Password</span>
+    <input class="field" type="password" autocomplete="new-password" name="password" minlength="8" required></label>
+</template>
+<template id="deactivate-template">
+  <p class="sub">Deactivate <strong data-username></strong>? Branch stock will not change.</p>
+</template>
+<template id="directory-status-template">
+  <section class="glass login-form"><h1>Employee accounts</h1>
+    <p role="status"></p><button class="btn primary" type="button" data-action="retry">Try again</button>
+  </section>
+</template>
+</body>
+</html>
