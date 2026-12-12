@@ -260,3 +260,29 @@ def test_deleted_username_stays_taken(client, users_db):
         "branch_id": 1,
     })
     assert result.status_code == 409
+
+
+# ---------- قائمة الفروع (للأدمن فقط) ----------
+
+
+def test_list_branches_requires_login(client, users_db):
+    result = client.get("/api/branches")
+    assert result.status_code == 401
+
+
+def test_list_branches_forbidden_for_employee(client, users_db):
+    login(client, "employee_fixture")
+    result = client.get("/api/branches")
+    assert result.status_code == 403
+    assert result.get_json()["error"] == "forbidden"
+
+
+def test_list_branches_for_admin(client, users_db):
+    login(client, "admin_fixture")
+    result = client.get("/api/branches")
+    assert result.status_code == 200
+    branches = result.get_json()["branches"]
+    assert branches == [
+        {"id": 1, "name": "Hasa"},
+        {"id": 2, "name": "Damam"},
+    ]
