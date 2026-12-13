@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Product MCP Server: exposes the Product API to the AI agent as tools."""
 import os
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP
+
 
 from product_api import get_json
 
@@ -34,7 +36,7 @@ def get_product_details(sku: str) -> dict:
         or {"error": ..., "message": ...} if the Product API is unavailable.
     """
     sku = normalize_sku(sku)
-    status, data = get_json(f"/api/v1/products/{sku}")
+    status, data = get_json(f"/api/v1/products/{quote(sku, safe='')}")
     if status is None:
         return data
     if status == 404:

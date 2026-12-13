@@ -24,6 +24,7 @@ CASES = [
         ("get_product_details", {"sku": "HB-LAP-1001"}),
         ("get_product_details", {"sku": "HB-FAKE-0000"}),
         ("get_product_details", {"sku": "hb-lap-1001"}),
+        ("get_product_details", {"sku": "../../../health"}),
 
 ]
 
