@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HBntory · Branch inventory</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='inventory/styles.css') }}">
+<script src="{{ url_for('static', filename='inventory/auth-api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='inventory/stock-api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='inventory/stock.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="shell">
+<a class="brand" href="/backoffice/stock"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HBntory</a>
+<span class="divider micro">Backoffice</span><span class="spread"></span>
+<button id="theme" type="button" class="theme">Dark mode</button>
+<button id="signout" type="button" class="linkbtn">Sign out</button>
+</header>
+<main id="main-content">
+<section class="hero"><div><div class="eyebrow">01 / Employee workspace</div><h1>Branch inventory</h1><p>Look up items and adjust stock in your assigned branch.</p></div>
+<aside class="glass branch"><div class="eyebrow">Assigned branch</div><strong id="branch">Checking session…</strong></aside></section>
+{% if inventory_preview %}<p class="pill">Preview · test data only</p>{% endif %}
+<p id="status" class="sub" role="status"></p>
+<section id="workspace" class="panel" hidden>
+<div class="panel-top"><div><h2>Current stock</h2><p class="sub">Products available in your branch</p></div>
+<div class="tools"><form id="lookup" class="search"><input id="sku" name="sku" aria-label="Find by name or SKU" placeholder="Find by name or SKU" required maxlength="80" type="search"><button class="sku-submit">Check SKU</button></form><button class="btn primary" type="button" id="add">+ Add stock</button></div></div>
+<p id="sku-result" class="sub inventory-result" role="status" hidden></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Current stock table"><table><thead><tr><th scope="col">Product</th><th scope="col">SKU</th><th scope="col">On hand</th><th scope="col">Actions</th></tr></thead><tbody id="items"></tbody></table></div>
+<div class="panel-bottom"><span id="count"></span><span>Assigned branch only</span></div>
+</section>
+</main>
+<footer class="shell"><span>HBNTORY / BRANCH INVENTORY</span><span>INVENTORY SYSTEM</span></footer>
+<dialog id="adjust" aria-labelledby="adjust-title"><h2 id="adjust-title"></h2><form id="adjust-form" class="form-grid">
+<label class="field-group">SKU<input class="field" name="sku" required maxlength="80"></label>
+<label class="field-group">Quantity<input class="field" name="quantity" type="number" min="1" step="1" required></label>
+<p id="adjust-error" class="form-error" role="alert" hidden></p>
+<div class="dialog-actions"><button class="btn" id="cancel" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+</form></dialog>
+</body>
+</html>

@@ -67,5 +67,10 @@
     <p data-workspace-note></p>
   </section>
 </template>
+{% if request.endpoint == "login_ui.employee_page" %}
+<template id="employee-inventory-link">
+  <p><a class="btn" href="{{ url_for('inventory_ui.stock_page') }}">Open branch inventory</a></p>
+</template>
+{% endif %}
 </body>
 </html>

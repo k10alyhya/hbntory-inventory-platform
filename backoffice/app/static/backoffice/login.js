@@ -79,6 +79,9 @@ async function route() {
       ? 'The inventory page is not available here yet.' : 'The employee directory is not available here yet.';
     main.replaceChildren(fragment);
   }
+  if (page === 'stock' && document.getElementById('employee-inventory-link')) {
+    main.querySelector('[data-workspace-note]').replaceWith(copyTemplate('employee-inventory-link'));
+  }
   footerSection.textContent = 'HBNTORY / ' + labels[page].toUpperCase();
   document.title='HBntory · '+labels[page];
 }
