@@ -132,7 +132,7 @@ form.addEventListener('submit', async event => {
       const messages = {
         insufficient_stock: 'There is not enough stock to remove that quantity.',
         product_not_found: 'SKU not found in the product catalog.',
-        invalid_input: 'Enter a valid SKU and a positive whole quantity.',
+        invalid_quantity: 'Enter a whole quantity from 1 to 1,000,000.',
       };
       $('adjust-error').textContent = (Object.hasOwn(messages, err.code) && messages[err.code]) ||
         (err.status === 503 ? 'Service unavailable. Try again later.' : 'Could not update stock. Check the SKU and quantity.');
