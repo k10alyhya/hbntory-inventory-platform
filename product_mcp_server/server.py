@@ -16,6 +16,11 @@ MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
 mcp = FastMCP("Product MCP Server", mask_error_details=True)
 
 
+def normalize_sku(sku):
+    """Return the SKU in the stored form: no spaces, upper case."""
+    return sku.strip().upper()
+
+
 @mcp.tool
 def get_product_details(sku: str) -> dict:
     """Get the full catalog details of one product by its SKU.
@@ -28,6 +33,7 @@ def get_product_details(sku: str) -> dict:
         {"found": False} if no product has this SKU,
         or {"error": ..., "message": ...} if the Product API is unavailable.
     """
+    sku = normalize_sku(sku)
     status, data = get_json(f"/api/v1/products/{sku}")
     if status is None:
         return data

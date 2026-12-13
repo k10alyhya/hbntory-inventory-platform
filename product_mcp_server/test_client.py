@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""
+Manually test the Product MCP Server tools,
+ through an MCP client.
+ """
+
+import asyncio
+import os
+
+from dotenv import load_dotenv
+from fastmcp import Client
+
+load_dotenv()
+
+HOST = os.getenv("MCP_HOST", "127.0.0.1")
+PORT = os.getenv("MCP_PORT", "8000")
+MCP_URL = f"http://{HOST}:{PORT}/mcp"
+
+
+CASES = [
+        ("search_products", {"query": "laptop"}),
+        ("search_products", {"query": "zzz"}),
+        ("search_products", {"query": "  "}),
+        ("get_product_details", {"sku": "HB-LAP-1001"}),
+        ("get_product_details", {"sku": "HB-FAKE-0000"}),
+        ("get_product_details", {"sku": "hb-lap-1001"}),
+
+]
+
+
+def short(data):
+    """Return a one-line view of a tool result (max 150 char)"""
+    text = str(data)
+    return text if len(text) <= 150 else text[:150] + "..."
+
+
+async def main():
+    """Connect to the server, list the tools, and run every case. """
+    async with Client(MCP_URL) as client:
+        print("Server:", client.server_info.name)
+        tools = await client.list_tools()
+        print("Tools:", [tool.name for tool in tools])
+
+        for name, args in CASES:
+            result = await client.call_tool(name, args)
+            print(f"\n{name}({args})")
+            print("  ->", short(result.data))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
