@@ -16,6 +16,13 @@ MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
 
 # mask_error_details hides internal details of unexpected errors
 mcp = FastMCP("Product MCP Server", mask_error_details=True)
+PUBLIC_FIELDS = ("sku", "name", "description", "category", "brand",
+                 "unit_price", "currency", "discontinued", "tags")
+
+
+def public_product(product):
+    """Keep only the product fields a public visitor may see."""
+    return {key: product.get(key) for key in PUBLIC_FIELDS}
 
 
 def normalize_sku(sku):
@@ -44,7 +51,7 @@ def get_product_details(sku: str) -> dict:
     if status != 200:
         return {"error": "product_api_unavailable",
                 "message": "The Product API returned an error."}
-    return {"found": True, "product": data}
+    return {"found": True, "product": public_product(data)}
 
 
 @mcp.tool
@@ -75,7 +82,7 @@ def search_products(query: str) -> dict:
         return {"error": "product_api_unavailable",
                 "message": "The Product API returned an error."}
 
-    products = data["results"]
+    products = [public_product(product) for product in data["results"]]
 
     return {"found": len(products) > 0, "products": products}
 
