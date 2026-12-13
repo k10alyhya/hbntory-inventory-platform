@@ -7,9 +7,11 @@ from flask_login import current_user
 login_ui = Blueprint("login_ui", __name__)
 
 
-def _screen():
+def _screen(manage_users_url=None):
     """Render the staff screen without caching session content."""
-    response = make_response(render_template("backoffice/login.html"))
+    response = make_response(render_template(
+        "backoffice/login.html", manage_users_url=manage_users_url
+    ))
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -25,19 +27,19 @@ def login_page():
     return _screen()
 
 
-def _staff_screen(role):
+def _staff_screen(role, manage_users_url=None):
     """Require sign-in and the matching role to show the page."""
     if not current_user.is_authenticated:
         return redirect(url_for(".login_page"))
     if current_user.role != role:
         abort(403)
-    return _screen()
+    return _screen(manage_users_url)
 
 
 @login_ui.get("/backoffice/admin")
 def admin_page():
     """Show the admin screen to an administrator."""
-    return _staff_screen("admin")
+    return _staff_screen("admin", url_for("admin_ui.users_page"))
 
 
 @login_ui.get("/backoffice/employee")
