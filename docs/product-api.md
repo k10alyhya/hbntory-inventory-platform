@@ -30,6 +30,27 @@ curl -s http://localhost:5001/api/v1/products/NOPE-0000
 Expected: a health answer, a product JSON with `name`, and a 404
 `not_found` for the unknown SKU.
 
+### List the catalog
+
+```bash
+curl -s "http://localhost:5001/api/v1/products?limit=3&offset=3"
+```
+
+Returns one page of the catalog:
+
+```json
+{ "count": 39, "limit": 3, "offset": 3, "results": [ ... ] }
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `limit` | 20 | Products per page (the API caps it at 100) |
+| `offset` | 0 | How many products to skip (next page = `offset + limit`) |
+
+`count` is the total number of catalog products, not the page size. This is
+**catalog data only**: it says nothing about stock in our branches. The
+results include supplier fields; the MCP tool `list_products` removes them.
+
 Useful query parameters for testing:
 
 | Parameter | Effect |
