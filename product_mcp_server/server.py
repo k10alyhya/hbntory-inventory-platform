@@ -224,6 +224,75 @@ def get_branch_stock(branch_name: str) -> dict:
     return {"found": True, "branch": branch["name"], "items": stock["items"]}
 
 
+@mcp.tool
+def find_branches_for_order(items: list[dict]) -> dict:
+    """Find which branch or branches can serve a shopping list.
+
+    Use this when the visitor gives several products with quantities.
+    It tries one branch for everything first. Otherwise each product
+    comes from the first branch that has enough, and products that no
+    branch can cover are listed as missing.
+
+    Args:
+        items: The shopping list, for example
+            [{"sku": "HB-LAP-1001", "quantity": 2}].
+    """
+    if not items:
+        return {"single_branch": None, "plan": [], "missing": []}
+
+    # Step 1: the wanted quantity of every product
+    wanted = {}
+    for item in items:
+        wanted[normalize_sku(item["sku"])] = item["quantity"]
+
+    # Step 2: read the stock of every product, by branch name
+    stock = {}
+    for sku in wanted:
+        path = f"/internal/stock/product/{quote(sku, safe='')}"
+        status, data = get_internal(path)
+        if status is None:
+            return data
+        if status != 200:
+            return {"error": "backoffice_unavailable",
+                    "message": "The Backoffice returned an error."}
+        stock[sku] = {b["branch_name"]: b["quantity"]
+                      for b in data["branches"]}
+
+    # Step 3: one branch that has enough of every product
+    status, data = get_internal("/internal/branches")
+    if status is None:
+        return data
+    for branch in data["branches"]:
+        name = branch["name"]
+        if all(stock[sku].get(name, 0) >= qty
+               for sku, qty in wanted.items()):
+            order = [{"sku": s, "quantity": q} for s, q in wanted.items()]
+            return {"single_branch": name,
+                    "plan": [{"branch": name, "items": order}],
+                    "missing": []}
+
+    # Step 4: each product from the first branch that has enough
+    plan = {}
+    missing = []
+    for sku, qty in wanted.items():
+        chosen = None
+        for name, available in stock[sku].items():
+            if available >= qty:
+                chosen = name
+                break
+        if chosen is None:
+            best = max(stock[sku].values(), default=0)
+            missing.append({"sku": sku, "quantity_missing": qty - best})
+        else:
+            if chosen not in plan:
+                plan[chosen] = []
+            plan[chosen].append({"sku": sku, "quantity": qty})
+
+    return {"single_branch": None,
+            "plan": [{"branch": b, "items": i} for b, i in plan.items()],
+            "missing": missing}
+
+
 # يشتغل بس لو شغّلنا الملف مباشرة (python3 server.py)، مو لو سوينا import
 if __name__ == "__main__":
     # http = Streamable HTTP: السيرفر يشتغل لحاله على http://HOST:PORT/mcp
