@@ -69,8 +69,7 @@ def get_product_details(sku: str) -> dict:
 
 @mcp.tool
 def search_products(query: str) -> dict:
-    """
-    Search the product catalog by name, SKU, description or tag.
+    """Search the product catalog by name, SKU, description or tag.
 
     Use this first when the visitor gives a product name or a keyword,
     then use get_product_details with the exact SKU.
@@ -146,11 +145,6 @@ def list_products(
     # نرجع limit و offset بعد التصحيح، عشان النموذج يعرف يطلب الصفحة الجاية
     return {"found": len(products) > 0, "total": data["count"],
             "limit": limit, "offset": offset, "products": products}
-    # total = count من الـ API = عدد الكتالوج كله (مو بس هالصفحة)
-    # نرجع limit و offset بعد التصحيح، عشان النموذج يعرف يطلب الصفحة الجاية
-    return {"found": len(products) > 0, "total": data["count"],
-            "limit": limit, "offset": offset, "products": products
-            }
 
 
 # يشتغل بس لو شغّلنا الملف مباشرة (python3 server.py)، مو لو سوينا import
