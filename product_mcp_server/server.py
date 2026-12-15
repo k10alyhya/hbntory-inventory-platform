@@ -185,6 +185,45 @@ def get_product_availability(sku: str) -> dict:
     return {"found": True, "sku": sku, "name": name, "branches": branches}
 
 
+@mcp.tool
+def get_branch_stock(branch_name: str) -> dict:
+    """Get the products in stock in one branch.
+
+    Use this when the visitor asks what is available in a branch.
+    If the branch does not exist, the answer lists the real branch names.
+
+    Args:
+        branch_name: The branch name, for example "Hasa".
+    """
+    wanted = branch_name.strip().lower()
+
+    # Step 1: find the branch id from its name
+    status, data = get_internal("/internal/branches")
+    if status is None:
+        return data
+    if status != 200:
+        return {"error": "backoffice_unavailable",
+                "message": "The Backoffice returned an error."}
+
+    branch = None
+    for b in data["branches"]:
+        if b["name"].lower() == wanted:
+            branch = b
+    if branch is None:
+        names = [b["name"] for b in data["branches"]]
+        return {"found": False, "branches": names}
+
+    # Step 2: read the stock of this branch
+    status, stock = get_internal(f"/internal/stock/branch/{branch['id']}")
+    if status is None:
+        return stock
+    if status != 200:
+        return {"error": "backoffice_unavailable",
+                "message": "The Backoffice returned an error."}
+
+    return {"found": True, "branch": branch["name"], "items": stock["items"]}
+
+
 # يشتغل بس لو شغّلنا الملف مباشرة (python3 server.py)، مو لو سوينا import
 if __name__ == "__main__":
     # http = Streamable HTTP: السيرفر يشتغل لحاله على http://HOST:PORT/mcp

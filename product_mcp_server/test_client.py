@@ -33,6 +33,9 @@ CASES = [
         ("get_product_availability", {"sku": "hb-lap-1001"}),
         ("get_product_availability", {"sku": "HB-MON-2102"}),
         ("get_product_availability", {"sku": "HB-FAKE-0000"}),
+        ("get_branch_stock", {"branch_name": "Hasa"}),
+        ("get_branch_stock", {"branch_name": "  damam "}),
+        ("get_branch_stock", {"branch_name": "Riyadh"}),
 ]
 
 
