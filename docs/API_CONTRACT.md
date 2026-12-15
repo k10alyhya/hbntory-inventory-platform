@@ -23,7 +23,7 @@ The agreed shape of every request and response between the services. Build again
 | Backoffice (internal) | GET | `/internal/stock/product/<sku>` | MCP server (token) | 5 |
 | Backoffice (internal) | GET | `/internal/stock/branch/<id>` | MCP server (token) | 5 |
 | AI service | POST | `/api/ask` | Everyone | 6 |
-| MCP server | tools | 7 tools | AI agent | 7 |
+| MCP server | tools | 6 tools | AI agent | 7 |
  
 ## 1. Conventions
  
@@ -49,7 +49,6 @@ The agreed shape of every request and response between the services. Build again
 | 403 | Logged in but not allowed (wrong role, admin touching stock, editing the admin) |
 | 404 | Resource not found (product, user, branch) |
 | 409 | Conflict (username taken, not enough stock) |
-| 429 | Too many requests (AI service rate limit) |
 | 503 | A dependency is down (Product API, Backoffice, model) |
  
 ### Authentication (Web API)
@@ -352,14 +351,13 @@ Request:
  
 Response `200`:
 ```json
-{ "answer": "Riyadh has 12 units of ...", "request_id": "a1b2c3" }
+{ "answer": "Riyadh has 12 units of ..." }
 ```
 When `DEBUG_TOOLS=true`, the response also includes `"tools_used": ["get_product_availability"]`.
  
 | Code | `error` | When |
 |---|---|---|
 | 400 | `invalid_question` | Missing, empty, or longer than 500 characters |
-| 429 | `rate_limited` | Too many requests from the same client |
 | 503 | `ai_unavailable` | Model or MCP server not reachable |
  
 If a tool reports a service is down, the response is still `200`, and the answer says the information is unavailable.
@@ -382,11 +380,11 @@ Every tool returns JSON. On failure, every tool returns:
 | `search_products` | `query: str` | `{ "found": bool, "products": [product, ...] }` |
 | `list_products` | `limit: int = 20` (1 to 20), `offset: int = 0` | `{ "found": bool, "total": int, "limit": int, "offset": int, "products": [product, ...] }` |
 | `get_product_details` | `sku: str` | `{ "found": true, "product": product }` or `{ "found": false }` |
-| `list_branches` | — | `{ "branches": [ { "id", "name" } ] }` |
 | `get_product_availability` | `sku: str` | `{ "found": bool, "sku", "name", "branches": [ { "branch_name", "quantity" } ] }` |
-| `get_branch_stock` | `branch_name: str` | `{ "found": bool, "branch", "items": [ { "sku", "name", "quantity" } ] }` |
+| `get_branch_stock` | `branch_name: str` | `{ "found": true, "branch", "items": [ { "sku", "quantity" } ] }` or `{ "found": false, "branches": [ branch names ] }` |
 | `find_branches_for_order` | `items: [ { "sku", "quantity" } ]` | `{ "single_branch": name or null, "plan": [ { "branch", "items" } ], "missing": [ { "sku", "quantity_missing" } ] }` |
  
 - `found: false` means the product or branch does not exist (not an error).
-- `find_branches_for_order` tries one branch first; otherwise the fewest branches. `missing` lists what no branch can cover.
+- `find_branches_for_order` tries one branch for the whole list first. Otherwise each product comes from the first branch that has enough of it (first-fit; a product is not split across branches). `missing` lists the products that no single branch can cover, with `quantity_missing` = wanted quantity - the largest quantity in one branch.
+- `get_branch_stock` matches the branch name without case or extra spaces. For an unknown name it returns the real branch names, so the agent can suggest them.
 - `list_products` reads the product **catalog**, not stock: a listed product may have no units in any branch. Use the stock tools to check availability. Out-of-range `limit` and `offset` are corrected (not rejected): `limit` is kept between 1 and 20, `offset` is at least 0. `total` is the number of products in the whole catalog.
