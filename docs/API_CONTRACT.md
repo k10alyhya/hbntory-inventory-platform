@@ -23,7 +23,7 @@ The agreed shape of every request and response between the services. Build again
 | Backoffice (internal) | GET | `/internal/stock/product/<sku>` | MCP server (token) | 5 |
 | Backoffice (internal) | GET | `/internal/stock/branch/<id>` | MCP server (token) | 5 |
 | AI service | POST | `/api/ask` | Everyone | 6 |
-| MCP server | tools | 6 tools | AI agent | 7 |
+| MCP server | tools | 7 tools | AI agent | 7 |
  
 ## 1. Conventions
  
@@ -372,11 +372,15 @@ Every tool returns JSON. On failure, every tool returns:
 ```json
 { "error": "product_api_unavailable | backoffice_unavailable | timeout", "message": "..." }
 ```
-`product` objects contain the fields returned by the Product API (name, price, category, ...).
+`product` objects contain only these public fields from the Product API:
+`sku`, `name`, `description`, `category`, `brand`, `unit_price`, `currency`,
+`discontinued`, `tags`. Internal fields (`id`, supplier data, weight,
+`updated_at`) are removed by the MCP server.
  
 | Tool | Input | Output |
 |---|---|---|
 | `search_products` | `query: str` | `{ "found": bool, "products": [product, ...] }` |
+| `list_products` | `limit: int = 20` (1 to 20), `offset: int = 0` | `{ "found": bool, "total": int, "limit": int, "offset": int, "products": [product, ...] }` |
 | `get_product_details` | `sku: str` | `{ "found": true, "product": product }` or `{ "found": false }` |
 | `list_branches` | — | `{ "branches": [ { "id", "name" } ] }` |
 | `get_product_availability` | `sku: str` | `{ "found": bool, "sku", "name", "branches": [ { "branch_name", "quantity" } ] }` |
@@ -385,4 +389,4 @@ Every tool returns JSON. On failure, every tool returns:
  
 - `found: false` means the product or branch does not exist (not an error).
 - `find_branches_for_order` tries one branch first; otherwise the fewest branches. `missing` lists what no branch can cover.
- 
+- `list_products` reads the product **catalog**, not stock: a listed product may have no units in any branch. Use the stock tools to check availability. Out-of-range `limit` and `offset` are corrected (not rejected): `limit` is kept between 1 and 20, `offset` is at least 0. `total` is the number of products in the whole catalog.

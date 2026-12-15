@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Product MCP Server: exposes the Product API to the AI agent as tools."""
+import os
+from urllib.parse import quote
+
+from dotenv import load_dotenv
+from fastmcp import FastMCP
+
+
+from product_api import get_json
+
+load_dotenv()
+
+MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
+MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
+
+# mask_error_details hides internal details of unexpected errors
+mcp = FastMCP("Product MCP Server", mask_error_details=True)
+PUBLIC_FIELDS = ("sku", "name", "description", "category", "brand",
+                 "unit_price", "currency", "discontinued", "tags")
+
+MAX_LIST_LIMIT = 20
+
+
+# دالة مساعدة (بدون @mcp.tool): النموذج ما يشوفها ولا يناديها
+def public_product(product):
+    """Keep only the product fields a public visitor may see."""
+    # dict comprehension: لكل اسم في PUBLIC_FIELDS ناخذ قيمته من المنتج
+    # .get ترجع None لو الحقل مو موجود بدل ما تطلع KeyError
+    return {key: product.get(key) for key in PUBLIC_FIELDS}
+
+
+# دالة مساعدة: توحّد شكل الـ SKU (" hb-lap-1001 " تصير "HB-LAP-1001")
+def normalize_sku(sku):
+    """Return the SKU in the stored form: no spaces, upper case."""
+    return sku.strip().upper()
+
+
+# @mcp.tool يسجل الدالة كأداة: الاسم من اسم الدالة، والوصف من الـ docstring
+@mcp.tool
+def get_product_details(sku: str) -> dict:
+    """Get the full catalog details of one product by its SKU.
+
+    Args:
+        sku: The exact product SKU, for example "HB-LAP-1001".
+
+    Returns:
+        {"found": True, "product": {...}} if the product exists,
+        {"found": False} if no product has this SKU,
+        or {"error": ..., "message": ...} if the Product API is unavailable.
+    """
+    sku = normalize_sku(sku)
+    # quote يحوّل الرموز الخطيرة (زي / في ../) لشكل آمن،
+    #  فما نقدر نطلع لرابط ثاني
+    status, data = get_json(f"/api/v1/products/{quote(sku, safe='')}")
+    # None = ما وصلنا للـ API (طافي أو بطيء)، و get_json جهزت رسالة الخطأ
+    if status is None:
+        return data
+    # 404 = المنتج مو موجود. هذا مو خطأ، فنرجع found: False
+    if status == 404:
+        return {"found": False}
+    # أي رد ثاني غير 200 = الـ API رد بخطأ (مثلاً 503)
+    if status != 200:
+        return {"error": "product_api_unavailable",
+                "message": "The Product API returned an error."}
+    # نجاح: نرجع الحقول العامة بس
+    return {"found": True, "product": public_product(data)}
+
+
+@mcp.tool
+def search_products(query: str) -> dict:
+    """Search the product catalog by name, SKU, description or tag.
+
+    Use this first when the visitor gives a product name or a keyword,
+    then use get_product_details with the exact SKU.
+
+    Args:
+        query: A short keyword, for example "laptop" or "keyboard".
+
+    Returns:
+        {"found": True, "products": [...]} with the matching products,
+        {"found": False, "products": []} if nothing matches,
+        or {"error": ..., "message": ...} if the Product API is unavailable.
+    """
+    # نشيل المسافات من الأطراف
+    query = query.strip()
+
+    # بحث فاضي: نرجع على طول بدون ما نكلم الـ API
+    if not query:
+        return {"found": False, "products": []}
+
+    # params يحط ?q=... في الرابط بشكل آمن (httpx يرمّز الرموز الخاصة)
+    status, data = get_json("/api/v1/products/search", params={"q": query})
+    if status is None:
+        return data
+    if status != 200:
+        return {"error": "product_api_unavailable",
+                "message": "The Product API returned an error."}
+
+    # list comprehension: ننظف كل منتج في results بـ public_product
+    products = [public_product(product) for product in data["results"]]
+
+    # found = True لو فيه منتج واحد على الأقل
+    return {"found": len(products) > 0, "products": products}
+
+
+@mcp.tool
+def list_products(
+    limit: int = 20,
+    offset: int = 0,
+) -> dict:
+    """List products from the catalog, one page at a time.
+
+    Use this when the visitor asks what products exist, without a keyword.
+    This is the catalog only, not stock. Use a stock tool to check
+    availability.
+
+    Args:
+        limit: How many products to return (1 to 20).
+        offset: How many products to skip, to get the next page.
+    """
+    # limit و offset يكتبها النموذج، فما نثق فيها ونحدّها في الكود
+    # min = سقف (ما يزيد عن 20)، max = أرضية (ما ينزل تحت 1)
+    limit = max(1, min(limit, MAX_LIST_LIMIT))
+    # ما فيه تخطّي بالسالب
+    offset = max(0, offset)
+
+    # "limit" بين علامتين = اسم البارامتر في الـ API،
+    # و limit بدون علامات = الرقم اللي حسبناه
+    status, data = get_json("/api/v1/products",
+                            params={"limit": limit, "offset": offset})
+
+    # ما وصلنا للـ API
+    if status is None:
+        return data
+    # الـ API رد بخطأ. (ما فيه 404 هنا: القائمة ما تقول "ما لقيت")
+    if status != 200:
+        return {"error": "product_api_unavailable",
+                "message": "The Product API returned an error."}
+
+    # ننظف كل منتج: نشيل id والمورد والوزن
+    products = [public_product(product) for product in data["results"]]
+
+    # total = count من الـ API = عدد الكتالوج كله (مو بس هالصفحة)
+    # نرجع limit و offset بعد التصحيح، عشان النموذج يعرف يطلب الصفحة الجاية
+    return {"found": len(products) > 0, "total": data["count"],
+            "limit": limit, "offset": offset, "products": products}
+
+
+# يشتغل بس لو شغّلنا الملف مباشرة (python3 server.py)، مو لو سوينا import
+if __name__ == "__main__":
+    # http = Streamable HTTP: السيرفر يشتغل لحاله على http://HOST:PORT/mcp
+    mcp.run(transport="http", host=MCP_HOST, port=MCP_PORT)
