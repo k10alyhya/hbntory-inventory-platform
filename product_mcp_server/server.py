@@ -6,7 +6,7 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 
-
+from backoffice_api import get_internal
 from product_api import get_json
 
 load_dotenv()
@@ -145,6 +145,44 @@ def list_products(
     # نرجع limit و offset بعد التصحيح، عشان النموذج يعرف يطلب الصفحة الجاية
     return {"found": len(products) > 0, "total": data["count"],
             "limit": limit, "offset": offset, "products": products}
+
+
+@mcp.tool
+def get_product_availability(sku: str) -> dict:
+    """Get the stock of one product in every branch.
+
+    Use this when the visitor asks where a product is available.
+    Only branches that have the product are listed.
+
+    Args:
+        sku: The product SKU, for example "HB-LAP-1001".
+    """
+    sku = normalize_sku(sku)
+
+    # Step 1: check the product in the catalog (name and official SKU)
+    status, data = get_json(f"/api/v1/products/{quote(sku, safe='')}")
+    if status is None:
+        return data
+    if status == 404:
+        return {"found": False}
+    if status != 200:
+        return {"error": "product_api_unavailable",
+                "message": "The Product API returned an error."}
+    sku = data["sku"]
+    name = data["name"]
+
+    # Step 2: read the stock of this SKU in every branch
+    path = f"/internal/stock/product/{quote(sku, safe='')}"
+    status, stock = get_internal(path)
+    if status is None:
+        return stock
+    if status != 200:
+        return {"error": "backoffice_unavailable",
+                "message": "The Backoffice returned an error."}
+
+    branches = [{"branch_name": b["branch_name"], "quantity": b["quantity"]}
+                for b in stock["branches"]]
+    return {"found": True, "sku": sku, "name": name, "branches": branches}
 
 
 # يشتغل بس لو شغّلنا الملف مباشرة (python3 server.py)، مو لو سوينا import

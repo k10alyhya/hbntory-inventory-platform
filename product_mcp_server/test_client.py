@@ -29,6 +29,10 @@ CASES = [
         ("list_products", {"limit": 3, "offset": 3}),
         ("list_products", {"limit": 1000}),
         ("list_products", {"limit": -5, "offset": -10}),
+        ("get_product_availability", {"sku": "HB-LAP-1001"}),
+        ("get_product_availability", {"sku": "hb-lap-1001"}),
+        ("get_product_availability", {"sku": "HB-MON-2102"}),
+        ("get_product_availability", {"sku": "HB-FAKE-0000"}),
 ]
 
 
