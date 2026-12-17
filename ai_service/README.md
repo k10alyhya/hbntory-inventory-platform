@@ -158,6 +158,19 @@ If a tool reports that the Product API or the Backoffice is down, the
 response is still `200`, and the answer says the information is not
 available right now.
 
+### Why REST
+
+The service uses REST (`POST /api/ask`), not WebSockets (`DECISIONS.md`, D2).
+Each question is independent and gets one full answer, so a simple request
+and response is enough. The trade-off is no streaming: the visitor waits for
+the full answer, so the client page shows a loading indicator.
+
+### Debugging tool calls
+
+Start the service with `DEBUG_TOOLS=true` to add `tools_used` to each answer
+and see which MCP tools the agent called. Keep it `false` for visitors, so
+internal tool names are not shown.
+
 ## Supported Questions
 
 | Question type | Example | Tool |
@@ -225,5 +238,7 @@ ai_service/
   `qwen2.5:7b` or a larger model with the `tools` capability.
 - **Speed:** each answer runs the model on the CPU. The first question after
   starting Ollama is slower because the model loads into memory.
+- **No rate limit:** `POST /api/ask` is public and every request runs the
+  model. Rate limiting is not part of this task.
 - **No history:** every question is answered alone, without the previous
   questions.
