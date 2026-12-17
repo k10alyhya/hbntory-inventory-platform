@@ -41,8 +41,8 @@ class Fixture(SimpleHTTPRequestHandler):
         }
         if question == "hold":
             slow_received.set()
-            release_slow.wait(5)
-            code, payload = 200, {"answer": "Old response"}
+            release_slow.wait(20)
+            code, payload = 200, {"answer": "First response"}
         else:
             code, payload = replies.get(question, (200, {
                 "answer": "Sample: Hasa has 4 USB barcode scanners.",
@@ -83,14 +83,17 @@ def run():
               label.textContent = 'Preview · sample responses only';
               document.querySelector('.lookup').prepend(label);
             });""")
+            page.clock.install()
             page.goto(url)
             box = page.get_by_role("textbox")
             status = page.get_by_role("status")
             answer = page.locator("#answer-text")
+            submit = page.get_by_role("button", name="Check stock")
+            examples = page.locator("[data-question]").all()
 
             def ask(question):
                 box.fill(question)
-                page.get_by_role("button", name="Check stock").click()
+                submit.click()
 
             ask("   ")
             expect(status).to_contain_text("1 to 500")
@@ -98,11 +101,25 @@ def run():
             ask("hold")
             expect(status).to_have_text("Checking stock…")
             assert slow_received.wait(2)
-            ask("Which branch has USB barcode scanners?")
-            expect(answer).to_contain_text("Hasa has 4")
+            expect(submit).to_be_disabled()
+            for example in examples:
+                expect(example).to_be_disabled()
+            box.press("Enter")
+            page.locator("#lookup-form").evaluate("(form) => form.requestSubmit()")
+            page.clock.fast_forward(10001)
+            expect(status).to_have_text(
+                "Still checking. The first answer can take a couple of minutes."
+            )
+            assert [body["question"] for body, _, _ in REQUESTS] == ["hold"]
+            page.screenshot(path=TARGET / "FE-04-01-pending.png")
             release_slow.set()
-            page.screenshot(path=TARGET / "FE-04-01-visitor-answer.png")
-            expect(answer).not_to_contain_text("Old response")
+            expect(answer).to_have_text("First response")
+            expect(submit).to_be_enabled()
+            for example in examples:
+                expect(example).to_be_enabled()
+            page.get_by_role("button", name="Tell me about a product").click()
+            expect(answer).to_contain_text("Hasa has 4")
+            assert REQUESTS[-1][0] == {"question": "Tell me about HB-LAP-1001"}
 
             ask("no match")
             expect(answer).to_have_text("No matching product was found.")
@@ -119,6 +136,7 @@ def run():
                 ask(question)
                 expect(status).to_contain_text(message)
                 expect(page.locator("#answer")).to_be_hidden()
+                expect(submit).to_be_enabled()
             page.screenshot(path=TARGET / "FE-04-02-unavailable.png")
             assert all(set(b) == {"question"} and not c and not a
                        for b, c, a in REQUESTS)
@@ -134,7 +152,7 @@ def run():
         server.shutdown()
         server.server_close()
     print("PASS: visitor flow, HTTP fixtures, no credentials/history, "
-          "input, in-flight cancellation, safe text, and API responses.")
+          "input, single in-flight request, slow hint, safe text, and API responses.")
 
 
 if __name__ == "__main__":
