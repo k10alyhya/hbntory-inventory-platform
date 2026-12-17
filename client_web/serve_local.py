@@ -26,7 +26,7 @@ class VisitorHandler(SimpleHTTPRequestHandler):
                           headers={"Content-Type": "application/json"},
                           method="POST")
         try:
-            with LOCAL_HTTP.open(request, timeout=125) as response:
+            with LOCAL_HTTP.open(request, timeout=185) as response:
                 status, body = response.status, response.read()
         except HTTPError as error:
             with error:

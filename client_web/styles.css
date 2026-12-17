@@ -27,3 +27,5 @@ input::placeholder{color:var(--muted);opacity:1}.branch{min-width:296px}.branch 
 
 [hidden] { display:none!important }
 .ask-answer { white-space:pre-wrap; overflow-wrap:anywhere }
+
+.lookup .btn:disabled{cursor:not-allowed;opacity:.65}

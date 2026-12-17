@@ -3,7 +3,16 @@
 const $ = id => document.getElementById(id);
 const form = $('lookup-form');
 const question = $('question');
-let current = null;
+const submit = $('submit-question');
+const examples = document.querySelectorAll('[data-question]');
+const status = $('status');
+let pending = false;
+
+function setPending(value) {
+  pending = value;
+  submit.disabled = value;
+  examples.forEach(button => { button.disabled = value; });
+}
 
 const messages = {
   invalid_question: 'Enter a question of 1 to 500 characters.',
@@ -13,32 +22,36 @@ const messages = {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  current?.abort();
-  const request = new AbortController();
-  current = request;
+  if (pending) return;
   $('answer').hidden = true;
   $('answer-text').textContent = '';
   const query = question.value.trim();
   if (!query || query.length > 500) {
-    $('status').textContent = messages.invalid_question;
+    status.textContent = messages.invalid_question;
     question.focus();
     return;
   }
-  $('status').textContent = 'Checking stock…';
+  setPending(true);
+  status.textContent = 'Checking stock…';
+  const slowHint = setTimeout(() => {
+    status.textContent = 'Still checking. The first answer can take a couple of minutes.';
+  }, 10000);
   try {
-    const answer = await window.askHBntoryStock(query, {signal:request.signal});
-    if (current !== request) return;
+    const answer = await window.askHBntoryStock(query);
     $('answer-text').textContent = answer;
     $('answer').hidden = false;
-    $('status').textContent = 'Answer ready.';
+    status.textContent = 'Answer ready.';
   } catch (err) {
-    if (current !== request || err.code === 'cancelled') return;
-    $('status').textContent = Object.hasOwn(messages, err.code) ? messages[err.code] :
+    status.textContent = Object.hasOwn(messages, err.code) ? messages[err.code] :
       'Stock information is temporarily unavailable. Try again in a moment.';
+  } finally {
+    clearTimeout(slowHint);
+    setPending(false);
   }
 });
 
-document.querySelectorAll('[data-question]').forEach(button => button.onclick = () => {
+examples.forEach(button => button.onclick = () => {
+  if (pending) return;
   question.value = button.dataset.question;
   form.requestSubmit();
 });

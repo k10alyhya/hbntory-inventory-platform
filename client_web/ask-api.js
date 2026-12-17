@@ -5,7 +5,7 @@
     return Object.assign(new Error(code), {code});
   }
 
-  async function askStock(question, {fetcher = root.fetch.bind(root), signal, timeout = 120000} = {}) {
+  async function askStock(question, {fetcher = root.fetch.bind(root), signal, timeout = 180000} = {}) {
     const query = typeof question === 'string' ? question.trim() : '';
     if (!query || query.length > 500) throw apiError('invalid_question');
     if (signal?.aborted) throw apiError('cancelled');
