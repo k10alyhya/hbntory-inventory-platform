@@ -1,0 +1,13 @@
+services:
+  backoffice:
+    build: ./backoffice
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/hbntory.db
+    ports:
+      - "5000:5000"
+    volumes:
+      - hbntory-data:/data
+
+volumes:
+  hbntory-data:
