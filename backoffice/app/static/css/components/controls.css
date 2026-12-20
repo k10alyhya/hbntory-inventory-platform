@@ -1,0 +1,145 @@
+.panel,
+.answer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 27px;
+}
+.panel h2 {
+  font-size: 23px;
+  margin: 0 0 3px;
+}
+.panel-bottom {
+  padding: 20px 27px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 17px;
+  min-height: 36px;
+  font-weight: 650;
+  font-size: 14px;
+  text-align: center;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.primary {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: var(--on);
+  min-height: 46px;
+  padding-inline: 22px;
+}
+.tools .primary {
+  min-width: 155px;
+}
+.field,
+.search {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 48px;
+  padding: 11px 14px;
+  width: 100%;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 240px;
+}
+.search input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+}
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.search input:focus-visible {
+  outline: none;
+}
+.scroll {
+  overflow-x: auto;
+  padding: 0 15px;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 675px;
+  text-align: left;
+}
+th {
+  padding: 15px 19px;
+  background: var(--thead);
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 19px;
+}
+.initial {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  width: 37px;
+  height: 37px;
+  background: var(--badge);
+  color: var(--accent);
+  font-weight: 750;
+  font-size: 11px;
+  flex: none;
+}
+.qty {
+  font-size: 16px;
+  font-weight: 750;
+}
+.state {
+  background: var(--green-bg);
+  color: var(--green);
+  padding: 5px 17px;
+}
+.empty {
+  text-align: center;
+  padding: 35px;
+  color: var(--muted);
+}
+.empty strong {
+  display: block;
+  color: var(--strong);
+  margin-bottom: 4px;
+}

@@ -2,7 +2,7 @@
 
 const auth = window.createHBntoryAuthApi();
 const stock = window.createHBntoryStockApi(auth);
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const lookup = $('lookup');
 const form = $('adjust-form');
 const dialog = $('adjust');
@@ -21,25 +21,38 @@ function element(tag, value, className) {
 
 function renderItems() {
   const term = $('sku').value.trim().toLowerCase();
-  const matches = items.filter(item => (item.sku + ' ' + (item.name || '')).toLowerCase().includes(term));
+  const matches = items.filter((item) =>
+    (item.sku + ' ' + (item.name || '')).toLowerCase().includes(term),
+  );
   $('items').replaceChildren();
   for (const item of matches) {
     const row = document.createElement('tr');
     const actions = document.createElement('td');
-    for (const [operation, label] of [['add', '+ Add'], ['remove', '− Remove']]) {
+    for (const [operation, label] of [
+      ['add', '+ Add'],
+      ['remove', '− Remove'],
+    ]) {
       const button = element('button', label, 'btn');
       button.type = 'button';
       button.setAttribute('aria-label', label + ' ' + item.sku);
       button.onclick = () => openAdjust(operation, item.sku);
       actions.append(button);
     }
-    row.append(element('td', item.name || 'Product details unavailable'), element('td', item.sku),
-      element('td', String(item.quantity), 'qty'), actions);
+    row.append(
+      element('td', item.name || 'Product details unavailable'),
+      element('td', item.sku),
+      element('td', String(item.quantity), 'qty'),
+      actions,
+    );
     $('items').append(row);
   }
   if (!matches.length) {
     const row = document.createElement('tr');
-    const cell = element('td', term ? 'No products match this search.' : 'No stock in this branch yet.', 'empty');
+    const cell = element(
+      'td',
+      term ? 'No products match this search.' : 'No stock in this branch yet.',
+      'empty',
+    );
     cell.colSpan = 4;
     row.append(cell);
     $('items').append(row);
@@ -53,7 +66,9 @@ async function refreshStock() {
   items = data.items;
   renderItems();
   $('workspace').hidden = false;
-  $('status').textContent = data.namesAvailable ? '' : 'The catalog is unavailable. Quantities are still shown.';
+  $('status').textContent = data.namesAvailable
+    ? ''
+    : 'The catalog is unavailable. Quantities are still shown.';
 }
 
 function handleAccess(err) {
@@ -77,8 +92,10 @@ function showResult(message) {
 
 function skuMessage(result) {
   if (result.state === 'not_found') return 'SKU not found in the product catalog.';
-  if (result.state === 'catalog_unavailable') return 'Product details unavailable. Recorded quantity: ' + result.quantity + '.';
-  if (result.quantity === 0) return result.name + ' is in the catalog, but this branch has 0 in stock.';
+  if (result.state === 'catalog_unavailable')
+    return 'Product details unavailable. Recorded quantity: ' + result.quantity + '.';
+  if (result.quantity === 0)
+    return result.name + ' is in the catalog, but this branch has 0 in stock.';
   return result.name + ' · ' + result.quantity + ' in stock.';
 }
 
@@ -87,7 +104,7 @@ $('sku').addEventListener('input', () => {
   showResult('');
   renderItems();
 });
-lookup.addEventListener('submit', async event => {
+lookup.addEventListener('submit', async (event) => {
   event.preventDefault();
   const version = ++lookupVersion;
   const sku = $('sku').value.trim();
@@ -97,7 +114,8 @@ lookup.addEventListener('submit', async event => {
     const result = await stock.checkSku(sku);
     if (version === lookupVersion) showResult(skuMessage(result));
   } catch (err) {
-    if (!handleAccess(err) && version === lookupVersion) showResult('Could not check the SKU. Try again.');
+    if (!handleAccess(err) && version === lookupVersion)
+      showResult('Could not check the SKU. Try again.');
   }
 });
 
@@ -112,21 +130,31 @@ function openAdjust(operation, sku = '') {
 }
 $('add').onclick = () => openAdjust('add');
 $('cancel').onclick = () => dialog.close();
-dialog.addEventListener('cancel', event => { if (adjusting) event.preventDefault(); });
-form.addEventListener('submit', async event => {
+dialog.addEventListener('cancel', (event) => {
+  if (adjusting) event.preventDefault();
+});
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (adjusting) return;
   const submit = form.querySelector('button[type=submit]');
   adjusting = submit.disabled = $('cancel').disabled = true;
   $('adjust-error').hidden = true;
   try {
-    const updated = await stock.adjust(form.elements.sku.value.trim(), action, Number(form.elements.quantity.value));
+    const updated = await stock.adjust(
+      form.elements.sku.value.trim(),
+      action,
+      Number(form.elements.quantity.value),
+    );
     dialog.close();
     ++lookupVersion;
     const notice = updated.sku + ' updated · ' + updated.quantity + ' on hand.';
     showResult(notice);
-    try { await refreshStock(); }
-    catch (err) { if (!handleAccess(err)) $('status').textContent = 'Saved, but the stock list could not refresh.'; }
+    try {
+      await refreshStock();
+    } catch (err) {
+      if (!handleAccess(err))
+        $('status').textContent = 'Saved, but the stock list could not refresh.';
+    }
   } catch (err) {
     if (!handleAccess(err)) {
       const messages = {
@@ -134,8 +162,11 @@ form.addEventListener('submit', async event => {
         product_not_found: 'SKU not found in the product catalog.',
         invalid_quantity: 'Enter a whole quantity from 1 to 1,000,000.',
       };
-      $('adjust-error').textContent = (Object.hasOwn(messages, err.code) && messages[err.code]) ||
-        (err.status === 503 ? 'Service unavailable. Try again later.' : 'Could not update stock. Check the SKU and quantity.');
+      $('adjust-error').textContent =
+        (Object.hasOwn(messages, err.code) && messages[err.code]) ||
+        (err.status === 503
+          ? 'Service unavailable. Try again later.'
+          : 'Could not update stock. Check the SKU and quantity.');
       $('adjust-error').hidden = false;
     }
   } finally {
@@ -146,16 +177,26 @@ form.addEventListener('submit', async event => {
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-  try { localStorage.setItem('hbntory.theme', theme); } catch {}
+  try {
+    localStorage.setItem('hbntory.theme', theme);
+  } catch {}
 }
 let theme = 'light';
-try { if (localStorage.getItem('hbntory.theme') === 'dark') theme = 'dark'; } catch {}
+try {
+  if (localStorage.getItem('hbntory.theme') === 'dark') theme = 'dark';
+} catch {}
 setTheme(theme);
-$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('theme').onclick = () =>
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 $('signout').onclick = async () => {
   $('signout').disabled = true;
-  try { await auth.logout(); window.location.replace('/backoffice/login'); }
-  catch { $('status').textContent = 'Could not sign out. Try again.'; $('signout').disabled = false; }
+  try {
+    await auth.logout();
+    window.location.replace('/backoffice/login');
+  } catch {
+    $('status').textContent = 'Could not sign out. Try again.';
+    $('signout').disabled = false;
+  }
 };
 
 async function initialize() {

@@ -1,0 +1,60 @@
+/* Employee SKU lookup: keep zero quantities out of Current stock, but show them here. */
+.sku-submit {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 700;
+  padding: 3px 0 3px 10px;
+  min-height: 25px;
+}
+.sku-result .pill {
+  min-width: 167px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.sku-result h2 {
+  margin: 14px 0 4px;
+}
+.sku-result .sub {
+  font-size: 14px;
+}
+.sku-quantity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+  min-height: 91px;
+  padding: 17px 19px;
+  border-radius: 13px;
+}
+.sku-quantity section {
+  display: grid;
+  gap: 7px;
+}
+.sku-units {
+  color: var(--accent);
+  font-size: 25px;
+  white-space: nowrap;
+}
+.sku-result .dialog-actions {
+  margin-top: 44px;
+}
+.sku-result .single-action {
+  grid-template-columns: 1fr;
+  margin-top: 25px;
+}
+@media (max-width: 600px) {
+  .sku-quantity {
+    padding-inline: 13px;
+  }
+  .sku-units {
+    font-size: 20px;
+  }
+  .sku-result .dialog-actions {
+    margin-top: 26px;
+  }
+}
