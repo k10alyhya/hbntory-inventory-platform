@@ -203,13 +203,6 @@ header.plain {
   padding: 7px 14px;
 }
 
-.lookup h1 {
-  font-size: clamp(36px,4.2vw,59px);
-  letter-spacing: -.04em;
-  line-height: 1.12;
-  margin: 8px 0 12px;
-}
-
 .lookup p,
 .sub {
   color: var(--muted);
@@ -220,13 +213,7 @@ header.plain {
   font-size: 17px;
 }
 
-/* Answer panel and shared controls */
-.answer {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-}
-
+/* Shared controls */
 .btn {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -301,6 +288,9 @@ footer {
 
 .lookup h1 {
   color: var(--plum);
+  font-size: clamp(36px,4.2vw,59px);
+  letter-spacing: -.04em;
+  line-height: 1.12;
   margin: 13px 0;
 }
 
@@ -331,13 +321,11 @@ footer {
 }
 
 .answer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
   padding: 26px 28px 17px;
   text-align: left;
-}
-
-.answer h2 {
-  font-size: 24px;
-  margin: 12px 0 4px;
 }
 
 .ornament {
