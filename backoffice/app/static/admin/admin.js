@@ -7,7 +7,7 @@ const themeButton = document.querySelector('#theme-toggle');
 const loginUrl = document.querySelector('#sign-in').href;
 const auth = window.createHBntoryAuthApi();
 const admin = window.createHBntoryAdminApi(auth);
-let directory = {employees: [], branches: {}};
+let directory = { employees: [], branches: {} };
 let page = 'loading';
 let noticeTimer;
 
@@ -15,21 +15,29 @@ function copyTemplate(id) {
   return document.getElementById(id).content.cloneNode(true);
 }
 const dark = () => document.documentElement.dataset.theme === 'dark';
-const getTheme = () => { try { return localStorage.getItem('hbntory.theme'); } catch { return null; } };
+const getTheme = () => {
+  try {
+    return localStorage.getItem('hbntory.theme');
+  } catch {
+    return null;
+  }
+};
 function setTheme(value) {
   document.documentElement.dataset.theme = value;
-  try { localStorage.setItem('hbntory.theme',value); } catch {}
+  try {
+    localStorage.setItem('hbntory.theme', value);
+  } catch {}
 }
 setTheme(getTheme() === 'dark' ? 'dark' : 'light');
-
 
 function flash(message) {
   clearTimeout(noticeTimer);
   notice.textContent = message;
   notice.hidden = false;
-  noticeTimer = setTimeout(()=>{ notice.hidden = true; },2800);
+  noticeTimer = setTimeout(() => {
+    notice.hidden = true;
+  }, 2800);
 }
-
 
 function drawAdmin() {
   const { employees, branches } = directory;
@@ -40,8 +48,9 @@ function drawAdmin() {
     const row = copyTemplate('employee-row-template');
     row.querySelector('.initial').textContent = employee.username.slice(0, 1).toUpperCase();
     row.querySelector('[data-username]').textContent = employee.username;
-    row.querySelector('[data-branch]').textContent = branches[employee.branch] ?? 'Unknown branch';
-    row.querySelectorAll('[data-action]').forEach(button => {
+    row.querySelector('[data-branch]').textContent =
+      branches[employee.branch] ?? 'Unknown branch';
+    row.querySelectorAll('[data-action]').forEach((button) => {
       button.dataset.value = String(employee.id);
       button.setAttribute('aria-label', button.textContent + ' ' + employee.username);
     });
@@ -52,10 +61,10 @@ function drawAdmin() {
   main.replaceChildren(view);
 }
 
-function error(form,message) {
-  const node=form.querySelector('.form-error');
-  node.textContent=message;
-  node.hidden=!message;
+function error(form, message) {
+  const node = form.querySelector('.form-error');
+  node.textContent = message;
+  node.hidden = !message;
 }
 function openDialog(title, fields, submitLabel, handler) {
   modal.querySelector('#modal-title').textContent = title;
@@ -63,32 +72,42 @@ function openDialog(title, fields, submitLabel, handler) {
   const form = modal.querySelector('#employee-form');
   form.querySelector('button[type="submit"]').textContent = submitLabel;
   error(form, '');
-  form.onsubmit=async e=>{
+  form.onsubmit = async (e) => {
     e.preventDefault();
-    const submit=form.querySelector('button.primary');
-    if(submit.disabled) return;
-    submit.disabled=true;
-    form.setAttribute('aria-busy','true');
-    error(form,'');
-    const closeButtons=modal.querySelectorAll('[data-action=close]');
-    closeButtons.forEach(button=>{button.disabled=true;});
-    try{ await handler(form,new FormData(form)); }
-    catch(err){ if(!handleSessionError(err)&&form.isConnected&&modal.open) error(form,err.message); }
-    finally{ form.removeAttribute('aria-busy');submit.disabled=false;closeButtons.forEach(button=>{button.disabled=false;}); }
+    const submit = form.querySelector('button.primary');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    error(form, '');
+    const closeButtons = modal.querySelectorAll('[data-action=close]');
+    closeButtons.forEach((button) => {
+      button.disabled = true;
+    });
+    try {
+      await handler(form, new FormData(form));
+    } catch (err) {
+      if (!handleSessionError(err) && form.isConnected && modal.open) error(form, err.message);
+    } finally {
+      form.removeAttribute('aria-busy');
+      submit.disabled = false;
+      closeButtons.forEach((button) => {
+        button.disabled = false;
+      });
+    }
   };
   modal.showModal();
 }
 
-async function finishEmployeeChange(form,message) {
-  if(page!=='admin'||!form.isConnected||!modal.open) return;
+async function finishEmployeeChange(form, message) {
+  if (page !== 'admin' || !form.isConnected || !modal.open) return;
   modal.close();
   await loadDirectory(message);
 }
 function editEmployee(id) {
-  const {employees,branches}=directory;
-  const record=employees.find(p=>p.id===id);
-  if(id&&!record) return;
-  if(!Object.keys(branches).length) {
+  const { employees, branches } = directory;
+  const record = employees.find((p) => p.id === id);
+  if (id && !record) return;
+  if (!Object.keys(branches).length) {
     flash('No branches are available. An employee must have an assigned branch.');
     return;
   }
@@ -102,27 +121,47 @@ function editEmployee(id) {
   select.value = record ? String(record.branch) : '';
   const password = fields.querySelector('[name="password"]');
   password.required = !record;
-  password.placeholder = record ? 'Leave blank to keep current password' : 'At least 8 characters';
-  fields.querySelector('[data-password-label]').textContent = record ? 'New password (optional)' : 'Password';
-  openDialog(record ? 'Edit employee' : 'Create employee', fields,
-    record ? 'Save changes' : 'Create employee', async (form, fields) => {
-      const changed = await admin.saveEmployee(id,{
-        username:String(fields.get('username')), branch:Number(fields.get('branch')), password:String(fields.get('password')??'')
-      },record);
-      await finishEmployeeChange(form,changed===false?'No changes to save.':record?'Employee updated.':'Employee created.');
-    });
+  password.placeholder = record
+    ? 'Leave blank to keep current password'
+    : 'At least 8 characters';
+  fields.querySelector('[data-password-label]').textContent = record
+    ? 'New password (optional)'
+    : 'Password';
+  openDialog(
+    record ? 'Edit employee' : 'Create employee',
+    fields,
+    record ? 'Save changes' : 'Create employee',
+    async (form, fields) => {
+      const changed = await admin.saveEmployee(
+        id,
+        {
+          username: String(fields.get('username')),
+          branch: Number(fields.get('branch')),
+          password: String(fields.get('password') ?? ''),
+        },
+        record,
+      );
+      await finishEmployeeChange(
+        form,
+        changed === false
+          ? 'No changes to save.'
+          : record
+            ? 'Employee updated.'
+            : 'Employee created.',
+      );
+    },
+  );
 }
 function deactivate(id) {
-  const record=directory.employees.find(p=>p.id===id);
-  if(!record) return;
+  const record = directory.employees.find((p) => p.id === id);
+  if (!record) return;
   const fields = copyTemplate('deactivate-template');
   fields.querySelector('[data-username]').textContent = record.username;
-  openDialog('Deactivate employee', fields, 'Deactivate account', async form => {
+  openDialog('Deactivate employee', fields, 'Deactivate account', async (form) => {
     await admin.deactivateEmployee(id);
     await finishEmployeeChange(form, 'Employee deactivated.');
   });
 }
-
 
 function drawThemeButton() {
   themeButton.textContent = dark() ? 'Light mode' : 'Dark mode';
@@ -161,7 +200,12 @@ async function loadDirectory(success) {
   } catch (err) {
     if (!handleSessionError(err)) {
       page = 'error';
-      drawStatus(success ? success + ' Could not refresh the list.' : 'Could not load employee accounts.', true);
+      drawStatus(
+        success
+          ? success + ' Could not refresh the list.'
+          : 'Could not load employee accounts.',
+        true,
+      );
     }
   }
 }
@@ -185,10 +229,10 @@ themeButton.addEventListener('click', () => {
   setTheme(dark() ? 'light' : 'dark');
   drawThemeButton();
 });
-document.addEventListener('click', async event => {
+document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
-  const {action, value} = target.dataset;
+  const { action, value } = target.dataset;
   if (action === 'retry') return initialize();
   if (action === 'close') return modal.close();
   if (action === 'signout') {
@@ -209,7 +253,7 @@ document.addEventListener('click', async event => {
 modal.addEventListener('close', () => {
   if (!modal.open) modal.querySelector('#dialog-fields').replaceChildren();
 });
-modal.addEventListener('cancel', event => {
+modal.addEventListener('cancel', (event) => {
   if (modal.querySelector('button.primary:disabled')) event.preventDefault();
 });
 initialize();

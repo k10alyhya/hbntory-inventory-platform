@@ -1,0 +1,107 @@
+@media (max-width: 850px) {
+  .login {
+    gap: 20px;
+  }
+  .login-hero {
+    min-height: 520px;
+  }
+  .shelves {
+    margin-top: 48px;
+  }
+  .ornament {
+    display: none;
+  }
+  .panel-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .tools {
+    width: 100%;
+  }
+  .tools .search {
+    flex: 1;
+  }
+  .hero {
+    margin-bottom: 30px;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    margin-top: 14px;
+    gap: 9px;
+    padding: 9px 10px;
+    flex-wrap: wrap;
+    min-height: 55px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .divider,
+  .hide-small {
+    display: none;
+  }
+  .theme {
+    padding: 6px 9px;
+  }
+  .pill,
+  .state {
+    padding-inline: 9px;
+  }
+  .hero {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 28px;
+  }
+  .branch {
+    width: 100%;
+    min-width: 0;
+  }
+  .panel-top,
+  .panel-bottom {
+    padding: 16px;
+  }
+  .tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search {
+    min-width: 0;
+  }
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login-hero {
+    min-height: 0;
+  }
+  .login-hero h1 {
+    margin: 12px 0;
+  }
+  .shelves {
+    margin: 22px 0;
+    max-width: 280px;
+  }
+  .shelf {
+    padding: 8px 5px;
+    gap: 4px;
+  }
+  .shelf i {
+    min-height: 17px;
+  }
+  .shelf i:before {
+    top: 6px;
+  }
+  .lookup-main form {
+    flex-wrap: wrap;
+  }
+  .lookup-main form input {
+    flex: 1 1 75%;
+  }
+  .lookup-main form button {
+    width: 100%;
+  }
+  footer {
+    margin-top: 35px;
+    gap: 12px;
+  }
+}
