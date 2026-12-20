@@ -1,40 +1,49 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>HBntory · Public product lookup</title>
-<link rel="stylesheet" href="./styles.css">
-<script src="./ask-api.js" defer></script>
-<script src="./ask.js" defer></script>
-</head>
-<body>
-<a class="skip" href="#main-content">Skip to content</a>
-<header class="shell plain">
-<a class="brand" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HBntory</a>
-<span class="spread"></span><button id="theme" type="button" class="theme">Dark mode</button>
-</header>
-<main id="main-content">
-<section class="lookup">
-<span class="pill">Public product lookup</span><h1>Find it before you go.</h1>
-<p>Ask in English about a product or check which branch has it in stock. A SKU gives the most reliable result.</p>
-<div class="ornament" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="lookup-main">
-<form id="lookup-form" class="search" novalidate>
-<img id="search-icon" src="./assets/lookup-icon-search.svg" alt="">
-<input id="question" name="question" aria-label="Your product or stock question" maxlength="500" placeholder="Which branch has HB-LAP-1001 in stock?">
-<button id="submit-question" type="submit" class="btn primary">Check stock</button>
-</form>
-<div class="chips">
-<button class="btn" type="button" data-question="What is in stock in Hasa?">What is in stock in Hasa?</button>
-<button class="btn" type="button" data-question="Tell me about HB-LAP-1001">Tell me about a product</button>
-<button class="btn" type="button" data-question="Which branch has 2 HB-LAP-1001 and 1 HB-ACC-1212?">Which branch fits my list?</button>
-</div>
-<p id="status" class="sub" role="status"></p>
-<div class="answer" id="answer" hidden><span class="eyebrow">Stock information</span><p class="ask-answer" id="answer-text"></p></div>
-</div>
-</section>
-</main>
-<footer class="shell"><span>HBNTORY / PUBLIC LOOKUP</span><span>NO ACCOUNT NEEDED</span></footer>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>HBntory · Public product lookup</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./ask-api.js" defer></script>
+    <script src="./ask.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main-content">Skip to content</a>
+    <header class="shell plain">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HBntory</a>
+      <span class="spread"></span>
+      <button id="theme" type="button" class="theme">Dark mode</button>
+    </header>
+    <main id="main-content">
+      <section class="lookup">
+        <span class="pill">Public product lookup</span>
+        <h1>Find it before you go.</h1>
+        <p>Ask in English about a product or check which branch has it in stock. A SKU gives the most reliable result.</p>
+        <div class="ornament" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lookup-main">
+          <form id="lookup-form" class="search" novalidate>
+            <img id="search-icon" src="./assets/lookup-icon-search.svg" alt="">
+            <input id="question" name="question" aria-label="Your product or stock question" maxlength="500" placeholder="Which branch has HB-LAP-1001 in stock?">
+            <button id="submit-question" type="submit" class="btn primary">Check stock</button>
+          </form>
+          <div class="chips">
+            <button class="btn" type="button" data-question="What is in stock in Hasa?">What is in stock in Hasa?</button>
+            <button class="btn" type="button" data-question="Tell me about HB-LAP-1001">Tell me about a product</button>
+            <button class="btn" type="button" data-question="Which branch has 2 HB-LAP-1001 and 1 HB-ACC-1212?">Which branch fits my list?</button>
+          </div>
+          <p id="status" class="sub" role="status"></p>
+          <div class="answer" id="answer" hidden>
+            <span class="eyebrow">Stock information</span>
+            <p class="ask-answer" id="answer-text"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="shell">
+      <span>HBNTORY / PUBLIC LOOKUP</span>
+      <span>NO ACCOUNT NEEDED</span>
+    </footer>
+  </body>
 </html>
