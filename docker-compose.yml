@@ -5,8 +5,6 @@ services:
     environment:
       DATABASE_PATH: /data/hbntory.db
       PRODUCT_API_URL: http://host.docker.internal:5001
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - hbntory-data:/data
 
@@ -27,8 +25,6 @@ services:
       PRODUCT_API_URL: http://host.docker.internal:5001
       BACKOFFICE_INTERNAL_URL: http://backoffice:5000
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       - backoffice
 
@@ -38,11 +34,9 @@ services:
       - "5002:5002"
     environment:
       MCP_SERVER_URL: http://mcp-server:8000/mcp
-      OLLAMA_API_BASE: http://host.docker.internal:11434
+      OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
       MODEL_NAME: ollama_chat/qwen2.5:7b
       DEBUG_TOOLS: "false"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
       - mcp-server
 
