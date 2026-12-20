@@ -35,7 +35,7 @@ services:
     environment:
       MCP_SERVER_URL: http://mcp-server:8000/mcp
       OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
-      MODEL_NAME: ollama_chat/qwen2.5:7b
+      MODEL_NAME: ${MODEL_NAME:-ollama_chat/qwen2.5:7b}
       DEBUG_TOOLS: "false"
     depends_on:
       - mcp-server
