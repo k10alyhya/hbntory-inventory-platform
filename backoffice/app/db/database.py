@@ -1,10 +1,14 @@
 from pathlib import Path
+import os
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 # مسار ملف القاعدة بجانب هذا الملف
-DB_PATH = Path(__file__).resolve().with_name("hbntory.db")
+DB_PATH = Path(
+    os.environ.get("DATABASE_PATH")
+    or Path(__file__).resolve().with_name("hbntory.db")
+).resolve()
 
 # هذا المحرك اللي يشغل القاعدة ويحدد نوعها (SQLite)
 engine = create_engine(f"sqlite:///{DB_PATH}")
