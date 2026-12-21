@@ -1,0 +1,44 @@
+services:
+  backoffice:
+    build: ./backoffice
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/hbntory.db
+      PRODUCT_API_URL: http://host.docker.internal:5001
+    volumes:
+      - hbntory-data:/data
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "5000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backoffice
+
+  mcp-server:
+    build: ./product_mcp_server
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      PRODUCT_API_URL: http://host.docker.internal:5001
+      BACKOFFICE_INTERNAL_URL: http://backoffice:5000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+    depends_on:
+      - backoffice
+
+  ai-service:
+    build: ./ai_service
+    ports:
+      - "5002:5002"
+    environment:
+      MCP_SERVER_URL: http://mcp-server:8000/mcp
+      OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
+      MODEL_NAME: ${MODEL_NAME:-ollama_chat/qwen2.5:7b}
+      DEBUG_TOOLS: "false"
+    depends_on:
+      - mcp-server
+
+volumes:
+  hbntory-data:
