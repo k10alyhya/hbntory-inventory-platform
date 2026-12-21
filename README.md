@@ -301,11 +301,11 @@ hbntory-inventory-platform/
 │   │   ├── stock_routes.py      # Employee inventory API
 │   │   ├── internal_api.py      # Read-only inventory API for MCP
 │   │   ├── db/                  # SQLite setup, models, and stock operations
-│   │   ├── templates/
-│   │   │   ├── backoffice/login.html
-│   │   │   ├── admin/users.html
-│   │   │   └── inventory/stock.html
-│   │   └── static/
+│   │   ├── templates/           # HTML templates served by Flask
+│   │   │   ├── backoffice/login.html  # Staff sign-in page
+│   │   │   ├── admin/users.html       # Admin employee management page
+│   │   │   └── inventory/stock.html   # Employee branch inventory page
+│   │   └── static/              # JavaScript and CSS for staff pages
 │   │       ├── backoffice/      # Sign-in JavaScript and styles
 │   │       ├── admin/           # Employee management JavaScript and styles
 │   │       ├── inventory/       # Stock JavaScript and styles
