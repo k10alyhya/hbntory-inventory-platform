@@ -19,7 +19,7 @@ flowchart TB
         V -->|Authorized| Q
     end
     subgraph AIS["AI Services"]
-        A[AI Query Service<br/>rate limit]
+        A[AI Query Service]
         M[MCP Server]
         O[Ollama]
         A -->|MCP Tools| M
@@ -29,7 +29,7 @@ flowchart TB
     P[Product Catalog API]
     BW -->|REST + Session Cookie| W
     CW -->|REST| A
-    M -->|GET + Token + Request ID| I
+    M -->|GET + Token| I
     M -->|GET| P
     LG -->|Read / Write| D
     LG -->|GET| P
@@ -73,7 +73,7 @@ sequenceDiagram
     participant W as Browser
     participant B as Backoffice
     participant D as Database
-    W->>B: 1. POST /api/login {username, password}
+    W->>B: 1. POST /api/auth/login {username, password}
     B->>D: 2. find user by username
     D-->>B: 3. user record (password_hash, role, deleted_at) or none
     B->>B: 4. not deleted? bcrypt check
@@ -218,22 +218,23 @@ sequenceDiagram
     participant B as Backoffice
     participant P as Product API
     W->>A: 1. POST /api/ask {question}
-    A->>A: 2. check length + rate limit
-    alt too long or too many requests
-        A-->>W: 400 / 429
+    A->>A: 2. check question (not empty, max 500 characters)
+    alt invalid question
+        A-->>W: 400 invalid_question
+    else model or MCP server not reachable
+        A-->>W: 503 ai_unavailable
     else valid question
-        A->>M: 3. search_products(term)
-        M->>P: GET search
-        P-->>M: results
-        opt no results
-            A->>A: simplify the term and retry (e.g. laptops → laptop)
+        opt visitor gave a product name, not a SKU
+            A->>M: 3. search_products(term)
+            M->>P: GET search
+            P-->>M: results
         end
         A->>M: 4. call tool (agent chooses)
         alt product details
             M->>P: GET product
             P-->>M: details or not found
         else stock, branch or shopping list
-            M->>B: GET /internal/... + token + request ID
+            M->>B: GET /internal/... + token
             B-->>M: quantity per branch
             M->>P: GET product names
             P-->>M: names
@@ -246,3 +247,4 @@ sequenceDiagram
     end
     Note over W,P: No login · AI never touches the database · never invents data
 ```
+ 
