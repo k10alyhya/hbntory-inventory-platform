@@ -285,6 +285,22 @@ Evidence: [database design](docs/DATABASE.md), [DB-01](docs/reports/DB-01.md), a
 
 Think of a stock row as an answer to one question: how many units of this SKU does this branch have? Hasa and Damam can each store a row for the same SKU. The catalog describes that SKU; SQLite stores the quantity for each branch.
 
+## Repository Structure
+
+```text
+hbntory-inventory-platform/
+├── backoffice/            # Staff interface, Flask API, and SQLite setup
+├── client_web/            # Public visitor interface
+│   ├── index.html         # Question form and answer area
+│   ├── ask.js             # Form behavior and answer display
+│   ├── ask-api.js         # Sends questions to the AI Query Service
+│   └── styles.css         # Visitor page styles
+├── product_mcp_server/    # Read-only catalog and stock tools
+├── ai_service/            # Handles visitor questions at POST /api/ask
+├── docs/                  # Project documentation and task reports
+└── README.md              # Project overview and setup guide
+```
+
 ## Main Technical Decisions
 
 | Decision | Why we chose it | Trade-off |
