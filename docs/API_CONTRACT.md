@@ -300,7 +300,7 @@ Common errors for all admin endpoints: `401 unauthorized`, `403 forbidden` (comm
  
 - `GET` only. Not published outside the Docker network.
 - Header `Authorization: Bearer <INTERNAL_API_TOKEN>`, checked with `hmac.compare_digest()`.
-- Header `X-Request-ID: <id>`, written to the Backoffice logs.
+- Header `X-Request-ID: <id>` (optional): the Backoffice reads it and logs it. The MCP server does not send it yet, so the log shows `id=-`.
 - Never returns user data. Returns quantities only; product names come from the Product API.
  
 | Code | `error` | When (all endpoints) |
