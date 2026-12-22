@@ -287,18 +287,54 @@ Think of a stock row as an answer to one question: how many units of this SKU do
 
 ## Repository Structure
 
+This tree shows the main files and folders on `development`. The external Product API is maintained in a separate repository.
+
 ```text
 hbntory-inventory-platform/
-├── backoffice/            # Staff interface, Flask API, and SQLite setup
-├── client_web/            # Public visitor interface
-│   ├── index.html         # Question form and answer area
-│   ├── ask.js             # Form behavior and answer display
-│   ├── ask-api.js         # Sends questions to the AI Query Service
-│   └── styles.css         # Visitor page styles
-├── product_mcp_server/    # Read-only catalog and stock tools
-├── ai_service/            # Handles visitor questions at POST /api/ask
-├── docs/                  # Project documentation and task reports
-└── README.md              # Project overview and setup guide
+├── backoffice/                  # Staff application
+│   ├── app/                     # Flask routes, pages, and database code
+│   │   ├── __init__.py          # Creates the Flask application
+│   │   ├── auth.py              # Sign-in, sign-out, and session endpoints
+│   │   ├── permissions.py       # Server-side access checks
+│   │   ├── admin_users.py       # Employee account management API
+│   │   ├── branches.py          # Branch list API
+│   │   ├── stock_routes.py      # Employee inventory API
+│   │   ├── internal_api.py      # Read-only inventory API for MCP
+│   │   ├── db/                  # SQLite setup, models, and stock operations
+│   │   ├── templates/           # HTML templates served by Flask
+│   │   │   ├── backoffice/login.html  # Staff sign-in page
+│   │   │   ├── admin/users.html       # Admin employee management page
+│   │   │   └── inventory/stock.html   # Employee branch inventory page
+│   │   └── static/              # JavaScript and CSS for staff pages
+│   │       ├── backoffice/      # Sign-in JavaScript and styles
+│   │       ├── admin/           # Employee management JavaScript and styles
+│   │       ├── inventory/       # Stock JavaScript and styles
+│   │       └── css/             # Shared Backoffice styles
+│   └── tests/                   # Python and JavaScript staff checks
+├── client_web/                  # Public visitor interface
+│   ├── index.html               # Question form and answer area
+│   ├── ask.js                   # Form behavior and answer display
+│   ├── ask-api.js               # Sends the question to POST /api/ask
+│   ├── styles.css               # Visitor page styles
+│   ├── serve_local.py           # Local server and API forwarding
+│   ├── preview/                 # FE-00 mock-data preview
+│   └── tests/                   # Visitor JavaScript and browser checks
+├── product_mcp_server/          # Read-only tools for the AI service
+│   ├── server.py                # Defines and serves the MCP tools
+│   ├── product_api.py           # Reads the external catalog
+│   ├── backoffice_api.py        # Reads stock through the internal API
+│   └── test_client.py           # MCP client checks
+├── ai_service/                  # Answers visitor questions
+│   ├── app.py                   # Exposes POST /api/ask
+│   └── agent.py                 # Connects the model to MCP tools
+├── docs/                        # Requirements, design, and evidence
+│   ├── API_CONTRACT.md          # Service requests and responses
+│   ├── ARCHITECTURE.md          # System components
+│   ├── DATABASE.md              # Database design
+│   ├── DIAGRAMS.md              # System and data diagrams
+│   ├── team-workflow.md         # Branch, review, and merge workflow
+│   └── reports/                 # Task reports and test evidence
+└── README.md                    # Project overview and setup
 ```
 
 ## Main Technical Decisions
