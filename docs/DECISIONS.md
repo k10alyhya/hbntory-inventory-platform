@@ -20,12 +20,12 @@ Each record: the decision, the options considered, the main benefit and the main
  
 - **Decision:** The AI agent (Google ADK) connects to our MCP server as an MCP client, using `McpToolset` over Streamable HTTP (not stdio, because the services run in separate containers).
 - **Options considered:** Streamable HTTP, stdio.
-- **Main benefit:** The agent discovers and calls the tools in a standard way, and each service stays independent. Tool calls are logged with a request ID so we can trace them.
+- **Main benefit:** The agent discovers and calls the tools in a standard way, and each service stays independent.
 - **Main trade-off:** A new MCP connection is opened for every question (simple but slower), and the quality of tool choice depends on the Ollama model, so we test tool calling early.
  
 ## D4 — How the AI accesses stock
  
-- **Decision:** Extend our own MCP server with read-only stock tools that call a Backoffice internal API (`/internal/*`, GET only), protected by `INTERNAL_API_TOKEN` and carrying a request ID.
+- **Decision:** Extend our own MCP server with read-only stock tools that call a Backoffice internal API (`/internal/*`, GET only), protected by `INTERNAL_API_TOKEN`.
 - **Options considered:** Own MCP tools reading the database directly, MCP Toolbox for Databases, own MCP tools + Backoffice internal API.
 - **Main benefit:** Least privilege: the AI has no database credentials, cannot modify data and cannot read users. The Backoffice stays the only owner of the database.
 - **Main trade-off:** Extra endpoints and token checks in the Backoffice, and the AI track depends on them (we start with a mock).

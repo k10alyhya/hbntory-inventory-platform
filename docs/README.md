@@ -8,3 +8,4 @@
 | [DATABASE.md](DATABASE.md) | Tables, constraints, rules, validation, initial data |
 | [DIAGRAMS.md](DIAGRAMS.md) | Architecture, ERD and sequence diagrams (Mermaid) |
 | [USER_STORIES.md](USER_STORIES.md) | User stories for admin, common user and visitor |
+| [API_CONTRACT.md](API_CONTRACT.md) | Endpoints, request and response shapes, errors, CSRF, MCP tools |

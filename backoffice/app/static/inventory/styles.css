@@ -1,0 +1,10 @@
+@import '../css/main.css';
+
+.inventory-result {
+  padding: 12px 24px;
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+}
+#status:not(:empty) {
+  margin-bottom: 14px;
+}
